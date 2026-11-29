@@ -16,6 +16,8 @@ interface ActionBarProps {
   disabled?: boolean;
   /** True when a non-token pending action is set (buy/reserve) — bank picking locked. */
   cardActionPending?: boolean;
+  /** Changes when the active seat changes — resets local gem pick. */
+  turnKey?: string | number;
   onPendingTakeChange: (action: PendingAction | null) => void;
   onUndo: () => void;
   onEndTurn: () => void;
@@ -57,6 +59,7 @@ export function ActionBar({
   pendingAction,
   disabled = false,
   cardActionPending = false,
+  turnKey,
   onPendingTakeChange,
   onUndo,
   onEndTurn,
@@ -70,14 +73,20 @@ export function ActionBar({
   const requiredDifferent = RuleEngine.getRequiredDifferentTokenCount(supply);
   const bankLocked = disabled || hasMaxTokens || cardActionPending;
 
-  // Sync local gem pick from / into pending take actions
+  useEffect(() => {
+    setSelectedTokens([]);
+    setJustSelected(null);
+  }, [turnKey]);
+
+  // Sync bank UI from external pending changes (card select / undo handled locally).
+  // Do NOT clear selection when pending becomes null due to an incomplete gem pick —
+  // that would wipe colors mid-selection after the first take-two shortcut.
   useEffect(() => {
     if (pendingAction?.type === 'TAKE_TWO') {
       setSelectedTokens([pendingAction.color]);
     } else if (pendingAction?.type === 'TAKE_THREE') {
       setSelectedTokens([...pendingAction.colors]);
-    } else {
-      // null, or purchase/reserve — clear bank pick
+    } else if (pendingAction?.type === 'PURCHASE' || pendingAction?.type === 'RESERVE') {
       setSelectedTokens([]);
     }
   }, [pendingAction]);
@@ -102,11 +111,7 @@ export function ActionBar({
     (tokens: GemColor[]) => {
       if (cardActionPending || disabled || hasMaxTokens) return;
 
-      if (tokens.length === 1 && supply[tokens[0]] >= 4 && totalPlayerTokens + 2 <= 10) {
-        onPendingTakeChange({ type: 'TAKE_TWO', color: tokens[0] });
-        return;
-      }
-
+      // Prefer completing a different-color take when the pick is full.
       if (
         tokens.length === requiredDifferent &&
         requiredDifferent > 0 &&
@@ -118,6 +123,13 @@ export function ActionBar({
         return;
       }
 
+      // Single gem with 4+ in supply → take two of the same (only while still one selected)
+      if (tokens.length === 1 && supply[tokens[0]] >= 4 && totalPlayerTokens + 2 <= 10) {
+        onPendingTakeChange({ type: 'TAKE_TWO', color: tokens[0] });
+        return;
+      }
+
+      // Incomplete or invalid — clear pending but keep local selection (caller owns that)
       onPendingTakeChange(null);
     },
     [
@@ -132,22 +144,20 @@ export function ActionBar({
   );
 
   const handleTokenClick = (color: GemColor) => {
-    if (bankLocked || color === GemColor.GOLD) return;
+    if (bankLocked || color === GemColor.GOLD || supply[color] <= 0) return;
 
     let next: GemColor[];
     if (selectedTokens.includes(color)) {
       next = selectedTokens.filter((c) => c !== color);
-    } else if (selectedTokens.length < Math.max(requiredDifferent, 1)) {
-      // Cap at 3, or at requiredDifferent when bank is scarce
-      const maxPick = Math.max(requiredDifferent, 1);
-      if (selectedTokens.length >= maxPick) return;
+    } else {
+      // Cap at 3 different colors. Allow building toward a 3-color take even if
+      // the first click briefly armed the take-two shortcut.
+      if (selectedTokens.length >= 3) return;
       next = [...selectedTokens, color];
       if (!prefersReducedMotion()) {
         setJustSelected(color);
         window.setTimeout(() => setJustSelected(null), 250);
       }
-    } else {
-      return;
     }
 
     setSelectedTokens(next);

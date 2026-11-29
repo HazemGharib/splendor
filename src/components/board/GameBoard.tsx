@@ -408,6 +408,7 @@ export function GameBoard() {
           pendingAction={pendingAction}
           disabled={humanActionsLocked}
           cardActionPending={cardActionPending}
+          turnKey={`${currentPlayerIndex}-${state.turnCount}`}
           onPendingTakeChange={handlePendingTakeChange}
           onUndo={handleUndo}
           onEndTurn={handleEndTurn}
