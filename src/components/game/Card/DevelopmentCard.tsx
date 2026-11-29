@@ -135,12 +135,10 @@ export function DevelopmentCardComponent({
       {compact ? (
         <div className="relative z-10 flex h-full min-h-0 flex-col p-1">
           {/* Header: bonus top-left, level + prestige top-right — clear of cost plate */}
-          <div className="relative flex h-7 shrink-0 items-start justify-between gap-0.5">
+          <div className="relative flex h-6 shrink-0 items-start justify-between gap-0.5">
+            {/* Level lives in the row header; keep face chrome to bonus + prestige only */}
             <CardBonus bonus={card.bonus} size="sm" />
-            <div className="flex items-start gap-0.5">
-              <LevelBadge level={card.level} size="sm" showPips={false} className="mt-0" />
-              <CardPrestige prestige={card.prestige} compact />
-            </div>
+            <CardPrestige prestige={card.prestige} compact />
           </div>
 
           <div className="min-h-[0.5rem] flex-1" aria-hidden />
