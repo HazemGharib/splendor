@@ -141,13 +141,9 @@ export function DevelopmentCardComponent({
             <CardPrestige prestige={card.prestige} compact />
           </div>
 
-          <div className="min-h-[0.5rem] flex-1" aria-hidden />
-
-          {/* Soft bottom gradient (no dark cost box) + 2-col costs */}
-          <div className="shrink-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.62)_28%,rgba(0,0,0,0)_55%)] px-0.5 pb-0.5 pt-3">
-            <div className="min-h-[3.4rem]">
-              <CardCost cost={card.cost} compact />
-            </div>
+          {/* Soft bottom gradient — costs sit at the bottom inside the dark band */}
+          <div className="mt-auto flex min-h-[45%] flex-col justify-end bg-[linear-gradient(to_top,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.62)_28%,rgba(0,0,0,0)_55%)] px-0.5 pb-0.5 pt-4">
+            <CardCost cost={card.cost} compact />
             {selected && selectedAction && (
               <p className="mt-0.5 text-[10px] font-semibold uppercase leading-tight tracking-wide text-gilt-bright drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                 {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}

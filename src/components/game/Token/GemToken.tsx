@@ -57,9 +57,9 @@ const gemLabels: Record<GemColor, string> = {
   [GemColor.GOLD]: 'G',
 };
 
-const NOTCH_COUNT = 6;
+const NOTCH_COUNT = 8;
 
-/** Evenly spaced white rim notches (poker-chip edge spots). */
+/** Evenly spaced white rim notches — wide rectangular casino-chip edge spots. */
 function ChipNotches() {
   return (
     <svg
@@ -73,16 +73,17 @@ function ChipNotches() {
         const x = 50 + r * Math.cos(angle);
         const y = 50 + r * Math.sin(angle);
         const rot = (i / NOTCH_COUNT) * 360;
+        // ~12% of circumference ≈ 7.5 units at r=43.5; use slightly wider blocks
         return (
           <rect
             key={i}
-            x={x - 5.5}
-            y={y - 1.6}
-            width={11}
-            height={3.2}
-            rx={1}
+            x={x - 6.5}
+            y={y - 1.8}
+            width={13}
+            height={3.6}
+            rx={1.1}
             fill="white"
-            opacity={0.96}
+            opacity={0.97}
             transform={`rotate(${rot} ${x} ${y})`}
           />
         );
@@ -105,7 +106,7 @@ export function GemToken({
   const isGold = color === GemColor.GOLD;
 
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center gap-0.5 overflow-visible">
       <button
         type="button"
         onClick={onClick}
@@ -131,7 +132,6 @@ export function GemToken({
         aria-label={`${color} token${count !== undefined ? `: ${count}` : ''}${selected ? ', selected' : ''}`}
         aria-pressed={selected || undefined}
       >
-        {/* Soft face sheen */}
         <div
           className="pointer-events-none absolute inset-[2px] rounded-full bg-gradient-to-b from-white/35 via-transparent to-black/25"
           aria-hidden
@@ -139,13 +139,11 @@ export function GemToken({
 
         <ChipNotches />
 
-        {/* Inner ring */}
         <div
           className="pointer-events-none absolute inset-[22%] rounded-full border border-white/45 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.35)]"
           aria-hidden
         />
 
-        {/* Center gem (shapes/colors unchanged) or gold disc */}
         <span className="relative z-10 flex items-center justify-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
           {isGold ? (
             <span
@@ -170,12 +168,12 @@ export function GemToken({
             </span>
           )}
         </span>
-
       </button>
       {count !== undefined && (
         <span
           className={cn(
-            'mt-0.5 rounded bg-black/45 px-1 text-center font-extrabold tabular-nums text-parch',
+            'text-center font-extrabold tabular-nums text-parch',
+            'drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]',
             size === 'sm' && 'text-[10px] leading-none',
             size === 'md' && 'text-[11px] leading-none',
             size === 'lg' && 'text-xs leading-none'

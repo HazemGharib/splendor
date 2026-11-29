@@ -276,11 +276,11 @@ export function ActionBar({
       aria-label="Action bar"
     >
       <div className="mx-auto flex max-w-[2000px] flex-col gap-1.5 px-2 py-2 sm:px-4 sm:py-2.5 lg:flex-row lg:items-center lg:gap-3 lg:px-6">
-        <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto sm:gap-2">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-fg-muted sm:text-xs">
+        <div className="flex min-w-0 items-end gap-1.5 overflow-visible py-0.5 sm:gap-2">
+          <span className="mb-1 shrink-0 text-[10px] font-bold uppercase tracking-wider text-fg-muted sm:text-xs">
             Bank
           </span>
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="flex items-end gap-1 overflow-visible sm:gap-1.5">
             {gemOrder.map((color) => {
               const isSelected = selectedTokens.includes(color);
               const count = supply[color];
@@ -298,7 +298,8 @@ export function ActionBar({
                   aria-pressed={isSelected}
                   aria-label={`${color} gems in supply: ${count}${isSelected ? ', selected' : ''}`}
                   className={cn(
-                    'relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl touch-manipulation transition-all sm:h-11 sm:w-11',
+                    // ≥56px tall so 40px chip + count below never clips
+                    'relative flex h-14 min-h-[3.5rem] w-[2.75rem] shrink-0 flex-col items-center justify-end overflow-visible rounded-xl py-0.5 touch-manipulation transition-all',
                     isSelected && 'bg-gilt/15 ring-2 ring-gilt-bright/80',
                     justSelected === color && 'token-select-pop',
                     bankLocked
@@ -310,7 +311,7 @@ export function ActionBar({
                 >
                   <GemToken color={color} count={count} size="sm" selected={isSelected} />
                   {isSelected && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-gilt-bright to-gilt text-[10px] font-bold text-ink shadow">
+                    <span className="absolute -right-0.5 top-0 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-gilt-bright to-gilt text-[10px] font-bold text-ink shadow">
                       {selectedTokens.length === 1 && supply[color] >= 4
                         ? 2
                         : selectedTokens.filter((c) => c === color).length}

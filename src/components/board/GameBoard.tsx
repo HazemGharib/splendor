@@ -378,7 +378,7 @@ export function GameBoard() {
       {currentPlayer && (
         <section
           id="top-turn-bar"
-          className="tool-bar-glass tool-bar-glass-top z-30 w-full border-y pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+          className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 w-full border-y pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
           role="region"
           aria-label="Current turn bar"
         >
