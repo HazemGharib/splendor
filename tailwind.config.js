@@ -50,6 +50,8 @@ export default {
           DEFAULT: withAlpha('--border-rgb'),
           strong: withAlpha('--border-strong-rgb'),
         },
+        scrim: withAlpha('--scrim-rgb'),
+        overlay: withAlpha('--overlay-rgb'),
         bronze: {
           DEFAULT: withAlpha('--bronze-rgb'),
           deep: withAlpha('--bronze-deep-rgb'),

@@ -6,7 +6,7 @@ interface CardCostProps {
   cost: CardCostType;
   showDiscount?: boolean;
   discount?: Partial<Record<GemColor, number>>;
-  /** Force compact numerals (also applied via max-md on market cards). */
+  /** Compact market card — 2-col grid so 4–5 costs fit at ~71px width. */
   compact?: boolean;
 }
 
@@ -20,7 +20,11 @@ const gemColors: Record<string, string> = {
 
 export function CardCost({ cost, showDiscount, discount, compact = false }: CardCostProps) {
   return (
-    <div className="flex flex-wrap gap-0.5">
+    <div
+      className={cn(
+        compact ? 'grid w-full grid-cols-2 gap-0.5' : 'flex flex-wrap gap-0.5'
+      )}
+    >
       {Object.entries(cost).map(([color, amount]) => {
         if (!amount) return null;
 
@@ -35,15 +39,19 @@ export function CardCost({ cost, showDiscount, discount, compact = false }: Card
               'bg-raised border border-line/20 shadow-sm ring-1 ring-black/40',
               gemColors[color],
               compact
-                ? 'gap-0.5 px-0.5 py-0.5 text-[12px] leading-none'
+                ? 'min-w-0 gap-0.5 px-0.5 py-0.5 text-[11px] leading-none'
                 : 'gap-0.5 px-1 py-0.5 text-[11px] leading-none md:gap-1 md:px-1.5 md:py-1 md:text-sm'
             )}
           >
-            <span>{finalCost}</span>
+            <span className="shrink-0">{finalCost}</span>
             {showDiscount && discountAmount > 0 && (
               <span className="text-[9px] line-through opacity-50 md:text-xs">{amount}</span>
             )}
-            <GemIllustration kind={color as GemKind} size="xs" className="z-10" />
+            <GemIllustration
+              kind={color as GemKind}
+              size="xs"
+              className={cn('z-10 shrink-0', compact && '!h-2.5 !w-2.5')}
+            />
           </div>
         );
       })}

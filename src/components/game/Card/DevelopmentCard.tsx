@@ -23,8 +23,8 @@ interface DevelopmentCardProps {
   isAnimating?: boolean;
   isNew?: boolean;
   /**
-   * Real compact layout (readable 11–12px cost numerals). Used on mobile
-   * market rows instead of CSS scale transforms.
+   * Compact mobile market layout (~71px at 360px viewport).
+   * Bonus sits top-left; costs use a reserved 2-col plate — no overlap/clip.
    */
   compact?: boolean;
 }
@@ -70,8 +70,8 @@ export function DevelopmentCardComponent({
         'transition-[transform,box-shadow,opacity] duration-base ease-out',
         levelFrameClasses[card.level],
         compact
-          ? // Taller than 11/15 so 3-cost rows stay unclipped at ~80px width
-            'aspect-[10/15] h-auto w-full min-h-[7.5rem] rounded-lg'
+          ? // Tall enough for a 3-row / 2-col cost plate at ~71px width
+            'flex h-auto w-full min-h-[9.25rem] flex-col rounded-lg aspect-[10/16]'
           : 'h-60 w-44 rounded-xl',
         isInteractive &&
           (compact
@@ -132,56 +132,55 @@ export function DevelopmentCardComponent({
 
       {showAffordableHint && !compact && <AffordableSeal />}
 
-      <div
-        className={cn('relative z-10 flex h-full flex-col', compact ? 'p-1' : 'p-3')}
-      >
-        <div
-          className={cn(
-            'flex shrink-0 items-start justify-between gap-1 bg-gradient-to-b from-black/70 to-transparent',
-            compact && 'p-0.5'
-          )}
-        >
-          <CardPrestige prestige={card.prestige} compact={compact} />
-          <LevelBadge
-            level={card.level}
-            size="sm"
-            showPips={!compact}
-            className={compact ? 'mt-0' : 'mt-0.5'}
-          />
-        </div>
-
-        <div
-          className={cn(
-            'flex min-h-0 flex-1 items-start justify-start',
-            compact ? 'mt-0.5' : '-mt-1'
-          )}
-        >
-          <CardBonus bonus={card.bonus} size={compact ? 'sm' : 'md'} />
-        </div>
-
-        <div
-          className={cn(
-            'shrink-0 bg-gradient-to-t from-black/85 to-transparent',
-            compact ? 'mt-auto p-0.5 pt-1.5' : '-m-3 mt-0 p-2 pt-4'
-          )}
-        >
-          {/* Reserve space for a wrapped 2-line cost row on compact cards */}
-          <div className={cn('flex items-end', compact ? 'min-h-[2.25rem]' : 'min-h-[52px]')}>
-            <CardCost cost={card.cost} compact={compact} />
+      {compact ? (
+        <div className="relative z-10 flex h-full min-h-0 flex-col p-1">
+          {/* Header: bonus top-left, level + prestige top-right — clear of cost plate */}
+          <div className="relative flex h-7 shrink-0 items-start justify-between gap-0.5">
+            <CardBonus bonus={card.bonus} size="sm" />
+            <div className="flex items-start gap-0.5">
+              <LevelBadge level={card.level} size="sm" showPips={false} className="mt-0" />
+              <CardPrestige prestige={card.prestige} compact />
+            </div>
           </div>
 
-          {selected && selectedAction && (
-            <p
-              className={cn(
-                'font-semibold uppercase tracking-wide text-gilt-bright',
-                compact ? 'mt-0.5 text-[9px] leading-tight' : 'mt-1.5 text-[10px]'
-              )}
-            >
-              {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}
-            </p>
-          )}
+          <div className="min-h-[0.5rem] flex-1" aria-hidden />
+
+          {/* Fixed cost plate — 2-col grid, never overlapped by bonus */}
+          <div className="shrink-0 rounded bg-gradient-to-t from-black/90 via-black/70 to-transparent px-0.5 pb-0.5 pt-1">
+            <div className="min-h-[3.4rem]">
+              <CardCost cost={card.cost} compact />
+            </div>
+            {selected && selectedAction && (
+              <p className="mt-0.5 text-[8px] font-semibold uppercase leading-tight tracking-wide text-gilt-bright">
+                {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="relative z-10 flex h-full flex-col p-3">
+          <div className="flex items-start justify-between gap-1 bg-gradient-to-b from-black/70 to-transparent">
+            <CardPrestige prestige={card.prestige} />
+            <LevelBadge level={card.level} size="sm" className="mt-0.5" />
+          </div>
+
+          <div className="-mt-1 flex flex-1 items-start justify-start">
+            <CardBonus bonus={card.bonus} size="md" />
+          </div>
+
+          <div className="-m-3 mt-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-4">
+            <div className="flex min-h-[52px] items-end">
+              <CardCost cost={card.cost} />
+            </div>
+
+            {selected && selectedAction && (
+              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-gilt-bright">
+                {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

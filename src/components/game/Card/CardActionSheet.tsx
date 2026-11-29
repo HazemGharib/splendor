@@ -119,6 +119,27 @@ export function CardActionSheet({
         onClose();
         return;
       }
+      // Capture Enter so ActionBar cannot End Turn; activate the focused control.
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        const active = document.activeElement;
+        if (
+          active instanceof HTMLElement &&
+          panelRef.current?.contains(active) &&
+          active !== closeRef.current
+        ) {
+          active.click();
+        } else if (
+          active instanceof HTMLElement &&
+          panelRef.current?.contains(active) &&
+          active === closeRef.current
+        ) {
+          onClose();
+        }
+        return;
+      }
       if (e.key !== 'Tab' || !panelRef.current) return;
       const nodes = Array.from(
         panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)
