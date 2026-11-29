@@ -13,11 +13,11 @@ import { ActionBar } from '../ui/ActionBar';
 import { NobleVisitAnnouncement } from '../ui/NobleVisitAnnouncement';
 import { NobleSelectionModal } from '../ui/NobleSelectionModal';
 import { DiscardTokensModal } from '../ui/DiscardTokensModal';
-import { KonamiPlaceholder } from '../ui/KonamiPlaceholder';
 import { AIService } from '../../services/AIService';
 import { useSplendorTitleDebugTap } from '../../hooks/useDebugEasterEgg';
 import { useKonamiEasterEgg } from '../../hooks/useKonamiEasterEgg';
 import { useKonamiBoardSwipe } from '../../hooks/useKonamiBoardSwipe';
+import { useSplashMosaic } from '../../hooks/useSplashMosaic';
 import { useCardActionAnimation } from '../../hooks/useCardActionAnimation';
 import { trackEvent } from '../../services/analytics/posthogClient';
 import { PendingAction } from '../../models/PendingAction';
@@ -103,8 +103,22 @@ export function GameBoard() {
   const currentPlayer = players[currentPlayerIndex];
   const onSplendorTitleDebugTap = useSplendorTitleDebugTap();
 
-  // Konami detection only — visual reveal TBD (see KonamiPlaceholder TODO)
-  const { konamiTriggered, feedInput, handleDeckTap } = useKonamiEasterEgg();
+  const {
+    playing: mosaicPlaying,
+    flipped: mosaicFlipped,
+    flipping: mosaicFlipping,
+    transitionMs: mosaicTransitionMs,
+    play: playMosaic,
+    skip: skipMosaic,
+    tileKey: mosaicTileKey,
+  } = useSplashMosaic();
+  const onKonami = useCallback(() => {
+    playMosaic();
+  }, [playMosaic]);
+  const { feedInput, handleDeckTap } = useKonamiEasterEgg({
+    onKonami,
+    isPlaying: mosaicPlaying,
+  });
   const onKonamiSwipe = useCallback(
     (input: Parameters<typeof feedInput>[0]) => {
       feedInput(input);
@@ -383,7 +397,7 @@ export function GameBoard() {
   return (
     <div className="app-bg min-h-dvh pt-safe">
       <div className="mx-auto max-w-[2000px] px-safe p-2 sm:p-4 lg:p-6">
-        <header className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
+        <header data-ee-dim className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
           <h1
             className={`select-none font-brand text-xl font-bold transition-all duration-1000 sm:text-3xl lg:text-4xl ${
               titleBlessingActive
@@ -416,6 +430,7 @@ export function GameBoard() {
       {currentPlayer && (
         <section
           id="top-turn-bar"
+          data-ee-dim
           className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 w-full border-y pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
           role="region"
           aria-label="Current turn bar"
@@ -449,7 +464,7 @@ export function GameBoard() {
       )}
 
       <div className="mx-auto max-w-[2000px] px-safe p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
-        <div className="mb-2">
+        <div className="mb-2" data-ee-dim>
           <NobleMarket
             nobles={nobles}
             disabled={phase === GamePhase.GAME_OVER || isCurrentPlayerAI}
@@ -457,7 +472,7 @@ export function GameBoard() {
         </div>
 
         <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_min(100%,22.5rem)] lg:gap-4">
-          <aside className="order-2 flex flex-col gap-3 lg:order-2">
+          <aside data-ee-dim className="order-2 flex flex-col gap-3 lg:order-2">
             {otherPlayerEntries.map(({ player }) => (
               <PlayerArea
                 key={player.id}
@@ -503,6 +518,12 @@ export function GameBoard() {
               }
               animatingCardId={animatingCard?.id ?? null}
               animatingCardType={animatingCard?.type ?? null}
+              mosaicPlaying={mosaicPlaying}
+              mosaicFlipped={mosaicFlipped}
+              mosaicFlipping={mosaicFlipping}
+              mosaicTransitionMs={mosaicTransitionMs}
+              mosaicTileKey={mosaicTileKey}
+              onMosaicSkip={skipMosaic}
             />
           </main>
         </div>
@@ -559,8 +580,6 @@ export function GameBoard() {
         {debugMode && <DebugPanel />}
       </Suspense>
       <NobleVisitAnnouncement />
-      {/* TODO(konami-visual): replace placeholder when merchant reveal is approved */}
-      <KonamiPlaceholder active={konamiTriggered} />
     </div>
   );
 }

@@ -1,0 +1,221 @@
+/* Konami splash mosaic — cosmetic only. Timing vars mirror splashMosaic.ts */
+
+:root {
+  --ee-flip-ms: 520ms;
+  --ee-fade-ms: 400ms;
+  --ee-reverse-ms: 400ms;
+  --ee-skip-ms: 280ms;
+  --ee-ease: cubic-bezier(0.4, 0.05, 0.2, 1);
+  --ee-z-card: 30;
+  --ee-z-flip: 36;
+  --ee-z-skip: 48;
+}
+
+/* Dim chrome while playing — Undo / End Turn stay clickable via [data-ee-actions] */
+.ee-on [data-ee-dim] {
+  opacity: 0.48;
+  filter: saturate(0.8);
+  transition:
+    opacity 220ms ease,
+    filter 220ms ease;
+  pointer-events: none;
+}
+
+.ee-on [data-ee-actions] {
+  pointer-events: auto;
+  filter: none;
+  opacity: 1;
+}
+
+.ee-on [data-ee-market],
+.ee-on [data-ee-market] .ee-flip {
+  overflow: visible;
+}
+
+.ee-flip {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  aspect-ratio: 0.7;
+  flex: none;
+  perspective: 1100px;
+  z-index: var(--ee-z-card);
+}
+
+.ee-flip.ee-flip--compact {
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.ee-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--ee-flip-ms) var(--ee-ease);
+}
+
+.ee-flip.is-flipping .ee-inner {
+  will-change: transform;
+}
+
+.ee-face,
+.ee-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.ee-flip--compact .ee-face,
+.ee-flip--compact .ee-back {
+  border-radius: 0.5rem;
+}
+
+.ee-face {
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+.ee-face > * {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+}
+
+/* Thin metal rim — no parchment mat */
+.ee-back {
+  transform: rotateY(180deg);
+  padding: 2px;
+  background: #1b1410;
+  box-shadow:
+    0 0 0 1.5px var(--ee-rim, var(--gilt, #c9a24a)),
+    0 0 0 3px rgba(0, 0, 0, 0.4),
+    0 8px 18px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.ee-flip[data-ee-level='1'] .ee-back {
+  --ee-rim: var(--bronze, #9a6a3a);
+}
+.ee-flip[data-ee-level='2'] .ee-back {
+  --ee-rim: var(--silver, #a9adb3);
+}
+.ee-flip[data-ee-level='3'] .ee-back {
+  --ee-rim: var(--goldm, #c9a24a);
+}
+
+.ee-art-wrap {
+  position: absolute;
+  inset: 2px;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #140a06;
+  background-repeat: no-repeat;
+}
+
+.ee-flip.is-flipping {
+  z-index: var(--ee-z-flip);
+}
+
+.ee-flip.is-flipped .ee-inner {
+  transform: rotateY(180deg);
+}
+
+.ee-on .ee-flip {
+  pointer-events: none;
+}
+
+/* Skip catcher over the 12-card box */
+.ee-skip {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ee-z-skip);
+  pointer-events: none;
+  background: transparent;
+}
+
+.ee-playing .ee-skip {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ee-layer {
+  position: absolute;
+  pointer-events: none;
+  z-index: var(--ee-z-skip);
+}
+
+.ee-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Reduced motion: opacity crossfade only (punch through global animation:none) */
+.ee-reduced .ee-inner {
+  transform: none !important;
+  transition: none !important;
+}
+
+.ee-reduced .ee-face,
+.ee-reduced .ee-back {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  transform: none !important;
+  transition: opacity var(--ee-fade-ms) ease !important;
+}
+
+.ee-reduced .ee-back {
+  opacity: 0;
+  z-index: 1;
+}
+
+.ee-reduced .ee-face {
+  opacity: 1;
+  z-index: 0;
+}
+
+.ee-reduced .ee-flip.is-flipped .ee-face {
+  opacity: 0 !important;
+}
+
+.ee-reduced .ee-flip.is-flipped .ee-back {
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ee-on:not(.ee-force-motion) .ee-inner {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .ee-on:not(.ee-force-motion) .ee-face,
+  .ee-on:not(.ee-force-motion) .ee-back {
+    backface-visibility: visible !important;
+    transform: none !important;
+    transition: opacity 0.4s ease !important;
+    animation: none !important;
+  }
+
+  .ee-on:not(.ee-force-motion) .ee-back {
+    opacity: 0;
+  }
+
+  .ee-on:not(.ee-force-motion) .ee-flip.is-flipped .ee-face {
+    opacity: 0 !important;
+  }
+
+  .ee-on:not(.ee-force-motion) .ee-flip.is-flipped .ee-back {
+    opacity: 1 !important;
+  }
+}

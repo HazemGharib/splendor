@@ -291,7 +291,6 @@ describe('useKonamiEasterEgg integration (keyboard + timeout + mobile)', () => {
     });
 
     expect(onKonami).toHaveBeenCalledOnce();
-    expect(result.current.konamiTriggered).toBe(true);
     input.remove();
   });
 

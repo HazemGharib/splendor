@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   initialKonamiState,
   isKonamiKeyboardIgnored,
@@ -10,23 +10,14 @@ import {
   type KonamiState,
 } from '../utils/konamiMachine';
 
-/** Brief flash for the temporary success placeholder (easy to remove later). */
-export const KONAMI_PLACEHOLDER_MS = 2400;
-
 export interface UseKonamiEasterEggOptions {
-  /**
-   * Fires once when the full code completes.
-   * TODO(konami-visual): swap the temporary placeholder for the approved merchant reveal.
-   */
+  /** Fires once when the full code completes (ignored while `isPlaying` is true). */
   onKonami?: () => void;
+  /** When true, a second match is ignored until the effect finishes. */
+  isPlaying?: boolean;
 }
 
 export interface UseKonamiEasterEggResult {
-  /**
-   * Temporary UI flag after a successful code.
-   * TODO(konami-visual): replace placeholder consumers with the real effect.
-   */
-  konamiTriggered: boolean;
   /** Feed swipe / synthetic inputs into the machine. */
   feedInput: (input: KonamiInput, now?: number) => void;
   /**
@@ -45,22 +36,23 @@ function isTimedOut(state: KonamiState, now: number): boolean {
 }
 
 /**
- * Konami easter-egg detection only: keyboard, swipes, and deck taps.
- * On success, invokes `onKonami` and briefly sets `konamiTriggered` for a
- * replaceable placeholder — no game-state changes.
+ * Konami easter-egg detection: keyboard, swipes, and deck taps.
+ * On success, invokes `onKonami` — no game-state changes.
  */
 export function useKonamiEasterEgg(
   options: UseKonamiEasterEggOptions = {}
 ): UseKonamiEasterEggResult {
   const onKonamiRef = useRef(options.onKonami);
+  const isPlayingRef = useRef(Boolean(options.isPlaying));
   useEffect(() => {
     onKonamiRef.current = options.onKonami;
   }, [options.onKonami]);
+  useEffect(() => {
+    isPlayingRef.current = Boolean(options.isPlaying);
+  }, [options.isPlaying]);
 
   const stateRef = useRef<KonamiState>(initialKonamiState());
   const timeoutRef = useRef<number | null>(null);
-  const placeholderTimeoutRef = useRef<number | null>(null);
-  const [konamiTriggered, setKonamiTriggered] = useState(false);
 
   const clearSequenceTimeout = useCallback(() => {
     if (timeoutRef.current !== null) {
@@ -78,7 +70,6 @@ export function useKonamiEasterEgg(
         return;
       }
       timeoutRef.current = window.setTimeout(() => {
-        // Silent reset — no toast, sound, or gameplay effect
         stateRef.current = initialKonamiState();
         timeoutRef.current = null;
       }, remaining);
@@ -87,21 +78,14 @@ export function useKonamiEasterEgg(
   );
 
   const fireKonami = useCallback(() => {
-    // TODO(konami-visual): remove console + placeholder once the approved effect ships
-    console.info('[konami] code completed — visual effect pending design approval');
+    if (isPlayingRef.current) return;
     onKonamiRef.current?.();
-    setKonamiTriggered(true);
-    if (placeholderTimeoutRef.current !== null) {
-      window.clearTimeout(placeholderTimeoutRef.current);
-    }
-    placeholderTimeoutRef.current = window.setTimeout(() => {
-      setKonamiTriggered(false);
-      placeholderTimeoutRef.current = null;
-    }, KONAMI_PLACEHOLDER_MS);
   }, []);
 
   const feedInput = useCallback(
     (input: KonamiInput, now: number = Date.now()) => {
+      if (isPlayingRef.current) return;
+
       const { state, completed } = reduceKonami(stateRef.current, input, now);
       stateRef.current = state;
 
@@ -128,6 +112,7 @@ export function useKonamiEasterEgg(
   const handleDeckTap = useCallback(
     (level: 1 | 2 | 3, now: number = Date.now()): boolean => {
       if (level !== 1 && level !== 3) return false;
+      if (isPlayingRef.current) return true;
 
       const before = stateRef.current;
       const suppress = shouldSuppressDeckReserve(before, level, now);
@@ -160,14 +145,10 @@ export function useKonamiEasterEgg(
   useEffect(() => {
     return () => {
       clearSequenceTimeout();
-      if (placeholderTimeoutRef.current !== null) {
-        window.clearTimeout(placeholderTimeoutRef.current);
-      }
     };
   }, [clearSequenceTimeout]);
 
   return {
-    konamiTriggered,
     feedInput,
     handleDeckTap,
     shouldBlockDeckReserve,

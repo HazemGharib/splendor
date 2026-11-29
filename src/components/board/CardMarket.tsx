@@ -1,9 +1,12 @@
+import { useRef } from 'react';
 import { CardMarket as CardMarketType } from '../../models/GameState';
 import { TokenSupply } from '../../models/GameState';
 import { CardGrid } from '../game/Card/CardGrid';
+import { SplashMosaicSkipLayer } from '../game/EasterEgg/SplashMosaicSkipLayer';
 import { GamePanel } from '../ui/GamePanel';
 import { CardStackIcon } from '../ui/PanelIcons';
 import type { CardAnimationType } from '../../hooks/useCardActionAnimation';
+import type { MosaicTileKey } from '../../hooks/useSplashMosaic';
 
 interface CardMarketProps {
   market: CardMarketType;
@@ -20,6 +23,12 @@ interface CardMarketProps {
   pendingReserveDeckLevel?: 1 | 2 | 3 | null;
   animatingCardId?: string | null;
   animatingCardType?: CardAnimationType | null;
+  mosaicPlaying?: boolean;
+  mosaicFlipped?: ReadonlySet<MosaicTileKey>;
+  mosaicFlipping?: ReadonlySet<MosaicTileKey>;
+  mosaicTransitionMs?: ReadonlyMap<MosaicTileKey, number>;
+  mosaicTileKey?: (row: number, col: number) => MosaicTileKey;
+  onMosaicSkip?: () => void;
 }
 
 export function CardMarket({
@@ -37,7 +46,15 @@ export function CardMarket({
   pendingReserveDeckLevel,
   animatingCardId,
   animatingCardType,
+  mosaicPlaying,
+  mosaicFlipped,
+  mosaicFlipping,
+  mosaicTransitionMs,
+  mosaicTileKey,
+  onMosaicSkip,
 }: CardMarketProps) {
+  const marketRootRef = useRef<HTMLDivElement>(null);
+
   const gridProps = {
     onCardClick,
     onReserve,
@@ -51,6 +68,11 @@ export function CardMarket({
     pendingReserveDeckLevel,
     animatingCardId,
     animatingCardType,
+    mosaicPlaying,
+    mosaicFlipped,
+    mosaicFlipping,
+    mosaicTransitionMs,
+    mosaicTileKey,
   };
 
   return (
@@ -59,7 +81,7 @@ export function CardMarket({
       icon={<CardStackIcon className="h-4 w-4 text-gilt" />}
       className="min-w-0"
     >
-      <div className="space-y-3 sm:space-y-4">
+      <div ref={marketRootRef} data-ee-market className="relative space-y-3 sm:space-y-4">
         <CardGrid
           cards={market.level3.visible}
           deckCount={market.level3.deck.length}
@@ -81,6 +103,16 @@ export function CardMarket({
           onReserveBlind={onReserveBlind ? () => onReserveBlind(1) : undefined}
           {...gridProps}
         />
+        {onMosaicSkip && (
+          <SplashMosaicSkipLayer
+            marketRef={marketRootRef}
+            playing={Boolean(mosaicPlaying)}
+            onSkip={onMosaicSkip}
+          />
+        )}
+        <div className="ee-sr" aria-live="polite">
+          {mosaicPlaying ? 'Splendor' : ''}
+        </div>
       </div>
     </GamePanel>
   );
