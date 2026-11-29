@@ -24,6 +24,7 @@ interface CardGridProps {
   deckCount?: number;
   onCardClick?: (cardId: string) => void;
   onReserve?: (cardId: string) => void;
+  onReserveBlind?: () => void;
   /** Current player's reserved card count (for max-3 rule). */
   reservedCardCount?: number;
   playerTokens?: import('../../../models/Player').TokenInventory;
@@ -32,7 +33,8 @@ interface CardGridProps {
   disabled?: boolean;
   level: 1 | 2 | 3;
   selectedCardId?: string | null;
-  pendingActionType?: 'PURCHASE' | 'RESERVE' | null;
+  pendingActionType?: 'PURCHASE' | 'RESERVE' | 'RESERVE_DECK' | null;
+  pendingReserveDeckLevel?: 1 | 2 | 3 | null;
   animatingCardId?: string | null;
   animatingCardType?: CardAnimationType | null;
 }
@@ -42,22 +44,24 @@ export function CardGrid({
   deckCount = 0,
   onCardClick,
   onReserve,
+  onReserveBlind,
   reservedCardCount = 0,
   playerTokens,
   playerBonuses,
-  tokenSupply,
+  tokenSupply: _tokenSupply,
   disabled,
   level,
   selectedCardId,
   pendingActionType,
+  pendingReserveDeckLevel,
   animatingCardId,
   animatingCardType,
 }: CardGridProps) {
   const [expanded, setExpanded] = useState(true);
 
-  const totalPlayerTokens = playerTokens ? RuleEngine.getTotalTokenCount(playerTokens) : 0;
   const reservedSlotsFull =
     reservedCardCount >= GAME_CONSTANTS.PLAYER.MAX_RESERVED_CARDS;
+  const canReserveBlind = Boolean(onReserveBlind) && !reservedSlotsFull && !disabled;
 
   const levelDotColors = { 1: 'bg-green-500', 2: 'bg-blue-500', 3: 'bg-purple-500' } as const;
 
@@ -79,7 +83,20 @@ export function CardGrid({
             )}
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <MiniDeckPile level={level} count={deckCount} />
+            <div
+              className={cn(
+                pendingActionType === 'RESERVE_DECK' && pendingReserveDeckLevel === level
+                  ? 'rounded-md ring-2 ring-amber-400'
+                  : undefined
+              )}
+            >
+              <MiniDeckPile
+                level={level}
+                count={deckCount}
+                onReserveBlind={canReserveBlind ? onReserveBlind : undefined}
+                disabled={disabled || reservedSlotsFull}
+              />
+            </div>
             <CollapsibleToggle />
           </div>
         </CollapsibleHeader>
@@ -98,11 +115,7 @@ export function CardGrid({
             ? RuleEngine.canAffordCard(card.cost, playerTokens, playerBonuses)
             : true;
 
-          const willGetGoldToken = tokenSupply && playerTokens
-            ? tokenSupply.gold > 0 && playerTokens.gold < GAME_CONSTANTS.TOKENS.GOLD_TOKENS
-            : false;
-          const wouldExceedLimit = willGetGoldToken && totalPlayerTokens + 1 > GAME_CONSTANTS.PLAYER.MAX_TOKENS;
-          const canReserve = onReserve && !wouldExceedLimit && !reservedSlotsFull;
+          const canReserve = onReserve && !reservedSlotsFull;
           const reserveUnavailableLabel =
             onReserve && !canReserve ? "Can't reserve" : undefined;
           const isAnimating = animatingCardId === card.id;
@@ -121,7 +134,10 @@ export function CardGrid({
                   disabled={disabled || isAnimating}
                   selected={selectedCardId === card.id}
                   selectedAction={
-                    selectedCardId === card.id ? pendingActionType ?? undefined : undefined
+                    selectedCardId === card.id &&
+                    (pendingActionType === 'PURCHASE' || pendingActionType === 'RESERVE')
+                      ? pendingActionType
+                      : undefined
                   }
                   isAnimating={isAnimating}
                   animationType={isAnimating ? animatingCardType : null}

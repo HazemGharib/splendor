@@ -11,7 +11,15 @@ function App() {
   const { enabled: colorblindMode } = useColorblindMode();
   const phase = useGameStore((s) => s.phase);
   useDebugJewelKeyboardEgg();
-  
+
+  // Dev/demo hook so Playwright demos can seed hard-to-reach rule states.
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      (window as unknown as { __SPLENDOR_STORE__?: typeof useGameStore }).__SPLENDOR_STORE__ =
+        useGameStore;
+    }
+  }, []);
+
   useEffect(() => {
     if (colorblindMode) {
       document.body.classList.add('colorblind-mode');

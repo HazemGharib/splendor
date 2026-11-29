@@ -11,24 +11,27 @@ export class GameEngine {
     }
   }
 
+  /**
+   * After the final round completes: highest prestige wins;
+   * prestige ties break to fewest purchased development cards.
+   */
   static checkGameEnd(state: GameState): PlayerState | null {
-    const playersWithWinningScore = state.players.filter(
+    if (state.players.length === 0) return null;
+
+    const anyoneTriggered = state.players.some(
       (p) => p.prestige >= GAME_CONSTANTS.VICTORY.PRESTIGE_TARGET
     );
-
-    if (playersWithWinningScore.length === 0) {
+    if (!anyoneTriggered && !state.lastRound) {
       return null;
     }
 
-    const winner = playersWithWinningScore.reduce((best, current) => {
+    return state.players.reduce((best, current) => {
       if (current.prestige > best.prestige) return current;
       if (current.prestige === best.prestige) {
         return current.cards.length < best.cards.length ? current : best;
       }
       return best;
     });
-
-    return winner;
   }
 
   static transitionPhase(state: GameState, newPhase: GamePhase): void {

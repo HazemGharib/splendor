@@ -19,6 +19,7 @@ interface TurnIndicatorProps {
   hasPerformedAction: boolean;
   pendingAction?: PendingAction | null;
   isAIThinking?: boolean;
+  lastRound?: boolean;
   compact?: boolean;
   className?: string;
   onPurchaseReserved?: (cardId: string) => void;
@@ -175,9 +176,11 @@ function TokenCapacity({ totalTokens, compact }: { totalTokens: number; compact?
   const maxCollectable = Math.max(0, Math.min(MAX_TAKE_PER_TURN, MAX_TOKENS - totalTokens));
 
   const ariaLabel = `Tokens held: ${totalTokens} of ${MAX_TOKENS}. ${
-    maxCollectable > 0
-      ? `Can collect up to ${maxCollectable} more this turn.`
-      : 'Token limit reached, cannot collect.'
+    totalTokens > MAX_TOKENS
+      ? `Over limit — return ${totalTokens - MAX_TOKENS} after End Turn.`
+      : maxCollectable > 0
+        ? `Room for ${maxCollectable} more before the soft cap (you may take more and return).`
+        : 'At 10 tokens — you may still take gems and return down to 10 after End Turn.'
   }`;
 
   if (compact) {
@@ -284,6 +287,19 @@ function StatusMessage({
   return null;
 }
 
+function LastRoundBadge({ compact }: { compact?: boolean }) {
+  return (
+    <span
+      className={cn(
+        'rounded bg-amber-500/20 px-1.5 py-0.5 font-bold uppercase tracking-wide text-amber-200',
+        compact ? 'text-[10px]' : 'text-xs'
+      )}
+    >
+      Last round
+    </span>
+  );
+}
+
 /**
  * Expanded body: the current player's full area (tokens, cards, reserved, nobles).
  * No scroll container here — the reserved cards row inside PlayerDetails is the
@@ -322,6 +338,7 @@ export function TurnIndicator({
   hasPerformedAction,
   pendingAction = null,
   isAIThinking,
+  lastRound = false,
   compact = false,
   className,
   onPurchaseReserved,
@@ -364,6 +381,7 @@ export function TurnIndicator({
                     {currentPlayer.isAI ? ' · AI' : ' · You'}
                   </span>
                 </p>
+                {lastRound && <LastRoundBadge compact />}
                 <PlayerScore prestige={currentPlayer.prestige} compact />
               </div>
               <div className="flex items-center gap-1">
@@ -418,6 +436,7 @@ export function TurnIndicator({
                   {currentPlayer.color} {currentPlayer.isAI ? '(AI)' : 'Player'}
                 </p>
               </div>
+              {lastRound && <LastRoundBadge />}
               <PlayerScore prestige={currentPlayer.prestige} />
             </div>
             <div className="flex items-center gap-1 lg:hidden">

@@ -139,13 +139,27 @@ function MiniCardBackArt({ level }: { level: 1 | 2 | 3 }) {
   );
 }
 
+export { MiniCardBackArt };
+
 /** Face-down deck stub with remaining count (cards still in the level deck, not face-up). */
-export function MiniDeckPile({ level, count }: { level: 1 | 2 | 3; count: number }) {
-  return (
-    <div
-      className="relative flex h-[72px] w-[52px] flex-shrink-0 touch-manipulation"
-      title={`${count} card${count === 1 ? '' : 's'} face-down in level ${level} deck`}
-    >
+export function MiniDeckPile({
+  level,
+  count,
+  onReserveBlind,
+  disabled,
+}: {
+  level: 1 | 2 | 3;
+  count: number;
+  onReserveBlind?: () => void;
+  disabled?: boolean;
+}) {
+  const canReserve = Boolean(onReserveBlind) && !disabled && count > 0;
+  const title = canReserve
+    ? `Reserve top Level ${level} card (face-down)`
+    : `${count} card${count === 1 ? '' : 's'} face-down in level ${level} deck`;
+
+  const inner = (
+    <>
       <div
         className={cn(
           'absolute inset-0 translate-x-1 translate-y-1 rounded-md border-2 opacity-35',
@@ -167,6 +181,37 @@ export function MiniDeckPile({ level, count }: { level: 1 | 2 | 3; count: number
       >
         {count}
       </span>
+      {canReserve && (
+        <span className="absolute -left-1 -top-1 rounded bg-amber-500/95 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gray-950 shadow">
+          Reserve
+        </span>
+      )}
+    </>
+  );
+
+  if (canReserve) {
+    return (
+      <button
+        type="button"
+        onClick={onReserveBlind}
+        title={title}
+        aria-label={title}
+        className={cn(
+          'relative flex h-[72px] w-[52px] flex-shrink-0 touch-manipulation rounded-md',
+          'ring-offset-2 ring-offset-[#070a12] transition hover:ring-2 hover:ring-amber-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400'
+        )}
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className="relative flex h-[72px] w-[52px] flex-shrink-0 touch-manipulation"
+      title={title}
+    >
+      {inner}
     </div>
   );
 }

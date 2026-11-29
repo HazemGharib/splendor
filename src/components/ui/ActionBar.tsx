@@ -4,6 +4,7 @@ import { TokenSupply } from '../../models/GameState';
 import { TokenInventory } from '../../models/Player';
 import { PendingAction } from '../../models/PendingAction';
 import { RuleEngine } from '../../services/RuleEngine';
+import { GAME_CONSTANTS } from '../../utils/constants';
 import { GemToken } from '../game/Token/GemToken';
 import { Button } from '../design-system/Button';
 import { cn } from '../../utils/cn';
@@ -69,24 +70,24 @@ export function ActionBar({
   const [justSelected, setJustSelected] = useState<GemColor | null>(null);
 
   const totalPlayerTokens = RuleEngine.getTotalTokenCount(playerTokens);
-  const hasMaxTokens = totalPlayerTokens >= 10;
   const requiredDifferent = RuleEngine.getRequiredDifferentTokenCount(supply);
-  const bankLocked = disabled || hasMaxTokens || cardActionPending;
+  const bankLocked = disabled || cardActionPending;
 
   useEffect(() => {
     setSelectedTokens([]);
     setJustSelected(null);
   }, [turnKey]);
 
-  // Sync bank UI from external pending changes (card select / undo handled locally).
-  // Do NOT clear selection when pending becomes null due to an incomplete gem pick —
-  // that would wipe colors mid-selection after the first take-two shortcut.
   useEffect(() => {
     if (pendingAction?.type === 'TAKE_TWO') {
       setSelectedTokens([pendingAction.color]);
     } else if (pendingAction?.type === 'TAKE_THREE') {
       setSelectedTokens([...pendingAction.colors]);
-    } else if (pendingAction?.type === 'PURCHASE' || pendingAction?.type === 'RESERVE') {
+    } else if (
+      pendingAction?.type === 'PURCHASE' ||
+      pendingAction?.type === 'RESERVE' ||
+      pendingAction?.type === 'RESERVE_DECK'
+    ) {
       setSelectedTokens([]);
     }
   }, [pendingAction]);
@@ -94,53 +95,39 @@ export function ActionBar({
   const canTakeTwoSame = useCallback(() => {
     if (selectedTokens.length !== 1) return false;
     const color = selectedTokens[0];
-    if (supply[color] < 4) return false;
-    return totalPlayerTokens + 2 <= 10;
-  }, [selectedTokens, supply, totalPlayerTokens]);
+    return supply[color] >= 4;
+  }, [selectedTokens, supply]);
 
   const canTakeDifferent = useCallback(() => {
     if (requiredDifferent === 0) return false;
     if (selectedTokens.length !== requiredDifferent) return false;
     const uniqueColors = new Set(selectedTokens);
     if (uniqueColors.size !== selectedTokens.length) return false;
-    if (!selectedTokens.every((color) => supply[color] > 0)) return false;
-    return totalPlayerTokens + selectedTokens.length <= 10;
-  }, [requiredDifferent, selectedTokens, supply, totalPlayerTokens]);
+    return selectedTokens.every((color) => supply[color] > 0);
+  }, [requiredDifferent, selectedTokens, supply]);
 
   const publishTakePending = useCallback(
     (tokens: GemColor[]) => {
-      if (cardActionPending || disabled || hasMaxTokens) return;
+      if (cardActionPending || disabled) return;
 
-      // Prefer completing a different-color take when the pick is full.
       if (
         tokens.length === requiredDifferent &&
         requiredDifferent > 0 &&
         new Set(tokens).size === tokens.length &&
-        tokens.every((c) => supply[c] > 0) &&
-        totalPlayerTokens + tokens.length <= 10
+        tokens.every((c) => supply[c] > 0)
       ) {
         onPendingTakeChange({ type: 'TAKE_THREE', colors: [...tokens] });
         return;
       }
 
-      // Single gem with 4+ in supply → take two of the same (only while still one selected)
-      if (tokens.length === 1 && supply[tokens[0]] >= 4 && totalPlayerTokens + 2 <= 10) {
+      if (tokens.length === 1 && supply[tokens[0]] >= 4) {
         onPendingTakeChange({ type: 'TAKE_TWO', color: tokens[0] });
         return;
       }
 
-      // Incomplete or invalid — clear pending but keep local selection (caller owns that)
       onPendingTakeChange(null);
     },
-    [
-      cardActionPending,
-      disabled,
-      hasMaxTokens,
-      onPendingTakeChange,
-      requiredDifferent,
-      supply,
-      totalPlayerTokens,
-    ]
+    [cardActionPending, disabled, onPendingTakeChange, requiredDifferent, supply]
   );
 
   const handleTokenClick = (color: GemColor) => {
@@ -150,8 +137,6 @@ export function ActionBar({
     if (selectedTokens.includes(color)) {
       next = selectedTokens.filter((c) => c !== color);
     } else {
-      // Cap at 3 different colors. Allow building toward a 3-color take even if
-      // the first click briefly armed the take-two shortcut.
       if (selectedTokens.length >= 3) return;
       next = [...selectedTokens, color];
       if (!prefersReducedMotion()) {
@@ -171,14 +156,9 @@ export function ActionBar({
     if (selectedTokens.length === 1) {
       if (supply[selectedTokens[0]] < 4) {
         if (requiredDifferent === 1) {
-          return totalPlayerTokens + 1 > 10
-            ? `Would exceed 10 tokens (have ${totalPlayerTokens})`
-            : null; // single available color — valid as take-one via TAKE_THREE
+          return null;
         }
         return 'Need 4+ in supply to take 2 of the same, or pick more colors';
-      }
-      if (totalPlayerTokens + 2 > 10) {
-        return `Would exceed 10 tokens (have ${totalPlayerTokens})`;
       }
       return null;
     }
@@ -195,9 +175,6 @@ export function ActionBar({
       if (uniqueColors.size !== selectedTokens.length) {
         return 'All selected gems must be different colors';
       }
-      if (totalPlayerTokens + selectedTokens.length > 10) {
-        return `Would exceed 10 tokens (have ${totalPlayerTokens})`;
-      }
     }
 
     return null;
@@ -208,6 +185,7 @@ export function ActionBar({
     pendingAction !== null &&
     (pendingAction.type === 'PURCHASE' ||
       pendingAction.type === 'RESERVE' ||
+      pendingAction.type === 'RESERVE_DECK' ||
       pendingAction.type === 'TAKE_TWO' ||
       pendingAction.type === 'TAKE_THREE');
 
@@ -215,6 +193,7 @@ export function ActionBar({
     pendingAction &&
       (pendingAction.type === 'PURCHASE' ||
         pendingAction.type === 'RESERVE' ||
+        pendingAction.type === 'RESERVE_DECK' ||
         (pendingAction.type === 'TAKE_TWO' && takeValid) ||
         (pendingAction.type === 'TAKE_THREE' && takeValid))
   );
@@ -231,8 +210,15 @@ export function ActionBar({
     if (pendingAction?.type === 'TAKE_THREE') {
       return totalPlayerTokens + pendingAction.colors.length;
     }
+    if (pendingAction?.type === 'RESERVE' || pendingAction?.type === 'RESERVE_DECK') {
+      const willGetGold =
+        supply.gold > 0 && playerTokens.gold < GAME_CONSTANTS.TOKENS.GOLD_TOKENS;
+      return totalPlayerTokens + (willGetGold ? 1 : 0);
+    }
     return totalPlayerTokens;
-  }, [pendingAction, totalPlayerTokens]);
+  }, [pendingAction, totalPlayerTokens, supply.gold, playerTokens.gold]);
+
+  const excessAfter = Math.max(0, projectedTokens - GAME_CONSTANTS.PLAYER.MAX_TOKENS);
 
   const summaryText =
     pendingSummary ||
@@ -266,12 +252,11 @@ export function ActionBar({
   return (
     <div
       id="action-bar"
-      className="fixed bottom-0 inset-x-0 z-40 border-t border-white/10 bg-[#070a12]/95 backdrop-blur-md pb-safe"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#070a12]/95 pb-safe backdrop-blur-md"
       role="region"
       aria-label="Action bar"
     >
       <div className="mx-auto flex max-w-[2000px] flex-col gap-1.5 px-2 py-2 sm:px-4 sm:py-2.5 lg:flex-row lg:items-center lg:gap-3 lg:px-6">
-        {/* Bank gems — own row so buttons never overlap on narrow screens */}
         <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto sm:gap-2">
           <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-gray-500 sm:text-xs">
             Bank
@@ -322,14 +307,15 @@ export function ActionBar({
               <p className="truncate text-xs text-amber-100 sm:text-sm">{summaryText}</p>
             ) : (
               <p className="truncate text-[11px] text-gray-500 sm:text-xs">
-                {hasMaxTokens
-                  ? 'At 10 tokens — purchase a card'
-                  : requiredDifferent < 3 && requiredDifferent > 0
-                    ? `Pick ${requiredDifferent} available gem${requiredDifferent === 1 ? '' : 's'}, or 2 of one (4+ stock)`
-                    : 'Pick 3 gems, or 1 with 4+ stock for ×2'}
+                {requiredDifferent < 3 && requiredDifferent > 0
+                  ? `Pick ${requiredDifferent} available gem${requiredDifferent === 1 ? '' : 's'}, or 2 of one (4+ stock)`
+                  : 'Pick 3 gems, or 1 with 4+ stock for ×2'}
               </p>
             )}
-            {(pendingAction?.type === 'TAKE_TWO' || pendingAction?.type === 'TAKE_THREE') && (
+            {(pendingAction?.type === 'TAKE_TWO' ||
+              pendingAction?.type === 'TAKE_THREE' ||
+              pendingAction?.type === 'RESERVE' ||
+              pendingAction?.type === 'RESERVE_DECK') && (
               <p
                 className={cn(
                   'text-[11px] tabular-nums',
@@ -337,6 +323,7 @@ export function ActionBar({
                 )}
               >
                 Tokens {totalPlayerTokens} → {projectedTokens}/10
+                {excessAfter > 0 ? ` — return ${excessAfter} after End Turn` : ''}
               </p>
             )}
             {validationError && (

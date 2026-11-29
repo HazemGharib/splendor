@@ -5,6 +5,7 @@ import { PlayerColor, assignPlayerColors } from '../../models/Player';
 import { cn } from '../../utils/cn';
 import { primeAudioFromUserGesture } from '../../audio/splendorSoundtrackPlayer';
 import { trackEvent } from '../../services/analytics/posthogClient';
+import { HelpModal } from './HelpModal';
 
 interface GameSetupProps {
   onStart: (
@@ -265,7 +266,19 @@ export function GameSetup({
                 )}
                 </div>
 
-                <div className="sticky bottom-0 pt-2 mt-auto -mx-1 px-1 bg-gradient-to-t from-gray-900/80 via-gray-900/60 to-transparent">
+                <div className="sticky bottom-0 -mx-1 mt-auto space-y-2 bg-gradient-to-t from-gray-900/80 via-gray-900/60 to-transparent px-1 pt-2">
+                <HelpModal
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="themeOutline"
+                      size="lg"
+                      className="w-full min-h-[44px]"
+                    >
+                      How to Play
+                    </Button>
+                  }
+                />
                 <Button
                   onClick={() => {
                     trackEvent('setup_start_clicked', {

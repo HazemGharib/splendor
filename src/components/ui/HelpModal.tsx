@@ -3,6 +3,7 @@ import {
   Modal,
   ModalClose,
   ModalContent,
+  ModalDescription,
   ModalHeader,
   ModalTitle,
   ModalTrigger,
@@ -59,8 +60,19 @@ function HelpModalTileFrame({
   );
 }
 
-export function HelpModal() {
-  const [open, setOpen] = useState(false);
+interface HelpModalProps {
+  /** Optional custom trigger (e.g. text button on setup). Default: icon button. */
+  trigger?: ReactNode;
+  /** Controlled open (optional). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpModalProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
+
   const [cardGlowActive, setCardGlowActive] = useState(false);
   const [nobleGlowActive, setNobleGlowActive] = useState(false);
   const cardTapCountRef = useRef(0);
@@ -144,19 +156,28 @@ export function HelpModal() {
     prestige: 3,
   };
 
+  const handleOpenTrack = () => {
+    trackEvent('help_opened', {
+      component_id: trigger ? 'help_modal_setup' : 'help_modal',
+    });
+  };
+
+  const defaultTrigger = (
+    <Button variant="ghost" size="icon" aria-label="Help" onClick={handleOpenTrack}>
+      <QuestionIcon className="h-5 w-5" />
+    </Button>
+  );
+
   return (
-    <Modal open={open} onOpenChange={setOpen}>
-      <ModalTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Help"
-          onClick={() => trackEvent('help_opened', { component_id: 'help_modal' })}
-        >
-          <QuestionIcon className="h-5 w-5" />
-        </Button>
-      </ModalTrigger>
-      <ModalContent className="max-w-sm lg:max-w-2xl max-h-[82vh] sm:max-h-[86vh] lg:max-h-[88vh] overflow-y-auto rounded-xl">
+    <Modal
+      open={open}
+      onOpenChange={(next) => {
+        if (next) handleOpenTrack();
+        setOpen(next);
+      }}
+    >
+      <ModalTrigger asChild>{trigger ?? defaultTrigger}</ModalTrigger>
+      <ModalContent className="max-h-[min(92dvh,40rem)] max-w-sm overflow-y-auto overscroll-contain rounded-xl pb-safe sm:max-h-[86vh] lg:max-h-[88vh] lg:max-w-2xl">
         <ModalClose asChild>
           <Button
             variant="ghost"
@@ -170,73 +191,103 @@ export function HelpModal() {
         <ModalHeader>
           <ModalTitle
             className={cn(
-              'text-2xl font-bold text-white transition-all duration-700',
+              'pr-10 text-2xl font-bold text-white transition-all duration-700',
               cardGlowActive && 'text-emerald-200 drop-shadow-[0_0_10px_rgba(16,185,129,0.45)]',
               nobleGlowActive && 'text-violet-200 drop-shadow-[0_0_10px_rgba(139,92,246,0.45)]'
             )}
           >
-            How to Play
-            <h1
+            How to Play{' '}
+            <span
               className={cn(
-                'text-3xl sm:text-4xl lg:text-5xl font-bold inline-block mx-2 select-none text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-700',
+                'inline-block select-none bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-3xl font-bold text-transparent transition-all duration-700 sm:text-4xl lg:text-5xl',
                 cardGlowActive && 'from-emerald-200 via-green-300 to-emerald-400',
                 nobleGlowActive && 'from-violet-200 via-purple-300 to-violet-400'
               )}
               style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
             >
               Splendor
-            </h1>
+            </span>
           </ModalTitle>
+          <ModalDescription className="text-gray-400">
+            Official rules summary — one action per turn, then End Turn.
+          </ModalDescription>
         </ModalHeader>
-        
-        <div className="space-y-4 text-xs">
+
+        <div className="space-y-4 pb-4 text-sm leading-relaxed">
           <section>
-            <h3 className="font-semibold mb-2 text-white text-lg" style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}>
+            <h3
+              className="mb-2 text-lg font-semibold text-white"
+              style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
+            >
               Goal
             </h3>
             <p className="text-gray-300">
-              Be the first player to reach 15 prestige points by purchasing development cards and attracting nobles.
+              Reach 15 prestige points. When anyone does, finish the current round so every player
+              has the same number of turns. Highest prestige wins; ties go to fewest purchased
+              development cards.
             </p>
           </section>
 
           <section>
-            <h3 className="font-semibold mb-2 text-white text-lg" style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}>
-              Actions (only one per turn)
+            <h3
+              className="mb-2 text-lg font-semibold text-white"
+              style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
+            >
+              Actions (one per turn)
             </h3>
-            <ul className="list-disc list-inside space-y-1 text-gray-300">
-              <li>Take 3 different gem tokens</li>
-              <li>Take 2 tokens of the same color (requires 4+ in supply)</li>
-              <li>Reserve a card and take 1 gold token</li>
-              <li>Purchase a card using tokens (bonuses reduce cost)</li>
+            <ul className="list-disc space-y-1.5 pl-5 text-gray-300">
+              <li>
+                Take 3 different gem tokens (if fewer than 3 colors remain in the bank, take all
+                remaining colors).
+              </li>
+              <li>Take 2 tokens of the same color — only if that pile has 4 or more.</li>
+              <li>
+                Reserve a face-up market card <em>or</em> the top card of a level deck (face-down),
+                and take 1 gold if any remain. Max 3 reserved.
+              </li>
+              <li>Purchase a card from the market or from your reserved cards.</li>
             </ul>
+            <p className="mt-2 text-gray-300">
+              Choose an action, then press <strong className="text-amber-200">End Turn</strong>. Use{' '}
+              <strong className="text-amber-200">Undo</strong> to clear your choice before ending.
+            </p>
+          </section>
+
+          <section>
+            <h3
+              className="mb-2 text-lg font-semibold text-white"
+              style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
+            >
+              Gold
+            </h3>
+            <p className="text-gray-300">
+              Gold is a wild token. You cannot take it from the bank directly — only by reserving a
+              card. When buying, gold fills any shortfall after bonuses.
+            </p>
           </section>
 
           <section className="flex flex-row items-start gap-3 sm:gap-6">
-            <div className="min-w-0 flex-1 flex flex-col gap-2">
-              <h3 className="font-semibold mb-2 text-white text-lg" style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}>
-                Cards & Bonuses
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <h3
+                className="mb-2 text-lg font-semibold text-white"
+                style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
+              >
+                Cards &amp; bonuses
               </h3>
               <p className="text-gray-300">
-                Each card provides a permanent bonus that reduces the cost of future purchases.
+                Each purchased card gives a permanent bonus that reduces future costs of that gem,
+                and may grant prestige.
               </p>
               <p className="text-gray-300">
-                Cards also can be purchased to award prestige points.
-              </p>
-              <p className="text-gray-300">
-                To purchase a card, you must have enough tokens to cover the cost.
-              </p>
-              <p className="text-gray-300">
-                The cost is calculated by subtracting the bonuses you have from the card's cost.
+                Cost owed = printed cost minus your bonuses; pay the rest with tokens (gold as wild).
               </p>
             </div>
-            <div
-              className="shrink-0 self-start pt-0.5 sm:pt-1"
-              onClick={handleCardTap}
-            >
+            <div className="shrink-0 self-start pt-0.5 sm:pt-1" onClick={handleCardTap}>
               <HelpModalTileFrame
                 className={cn(
                   'transition-all duration-500',
-                  cardGlowActive && 'ring-2 ring-emerald-400 shadow-[0_0_22px_rgba(16,185,129,0.45)]'
+                  cardGlowActive &&
+                    'ring-2 ring-emerald-400 shadow-[0_0_22px_rgba(16,185,129,0.45)]'
                 )}
               >
                 <DevelopmentCardComponent card={exampleCard} />
@@ -245,34 +296,54 @@ export function HelpModal() {
           </section>
 
           <section className="flex flex-row items-start gap-3 sm:gap-6">
-            <div className="min-w-0 flex-1 flex flex-col gap-6">
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
               <section>
-                <h3 className="font-semibold mb-2 text-white text-lg" style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}>
+                <h3
+                  className="mb-2 text-lg font-semibold text-white"
+                  style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
+                >
                   Nobles
                 </h3>
                 <p className="text-gray-300">
-                  Nobles visit automatically when you have enough bonuses. They award 3 prestige points.
+                  At the end of your turn, if your bonuses meet a noble&apos;s requirements, that
+                  noble visits (+3 prestige). If several qualify, you choose one. Only one noble per
+                  turn.
                 </p>
               </section>
 
               <section>
-                <h3 className="font-semibold mb-2 text-white text-lg" style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}>
-                  Limits
+                <h3
+                  className="mb-2 text-lg font-semibold text-white"
+                  style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
+                >
+                  Token limit
                 </h3>
-                <ul className="list-disc list-inside space-y-1 text-gray-300">
-                  <li>Maximum 10 tokens per player</li>
-                  <li>Maximum 3 reserved cards per player</li>
-                </ul>
+                <p className="text-gray-300">
+                  You may hold at most 10 tokens. You can take gems that go over 10; after End Turn
+                  you must return tokens down to 10 before the next player.
+                </p>
+              </section>
+
+              <section>
+                <h3
+                  className="mb-2 text-lg font-semibold text-white"
+                  style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
+                >
+                  Reserved cards
+                </h3>
+                <p className="text-gray-300">
+                  You see your reserved cards face-up and may buy them on your turn. Other players
+                  see them face-down (level still visible). Deck-reserved cards are secret until you
+                  buy them.
+                </p>
               </section>
             </div>
-            <div
-              className="shrink-0 self-start pt-0.5 sm:pt-1"
-              onClick={handleNobleTap}
-            >
+            <div className="shrink-0 self-start pt-0.5 sm:pt-1" onClick={handleNobleTap}>
               <HelpModalTileFrame
                 className={cn(
                   'transition-all duration-500',
-                  nobleGlowActive && 'ring-2 ring-violet-400 shadow-[0_0_22px_rgba(139,92,246,0.45)]'
+                  nobleGlowActive &&
+                    'ring-2 ring-violet-400 shadow-[0_0_22px_rgba(139,92,246,0.45)]'
                 )}
               >
                 <NobleTile noble={exampleNoble} />

@@ -33,22 +33,15 @@ export class RuleEngine {
   static validateTakeThreeTokens(
     colors: GemColor[],
     tokenSupply: TokenSupply,
-    playerTokens: TokenInventory
+    _playerTokens?: TokenInventory
   ): { valid: boolean; error?: string } {
-    const totalTokens = this.getTotalTokenCount(playerTokens);
     const required = this.getRequiredDifferentTokenCount(tokenSupply);
 
     if (required === 0) {
       return { valid: false, error: 'No gem tokens available in the bank' };
     }
 
-    if (totalTokens + colors.length > GAME_CONSTANTS.PLAYER.MAX_TOKENS) {
-      return {
-        valid: false,
-        error: `Cannot take tokens - would exceed 10 token limit (currently have ${totalTokens})`,
-      };
-    }
-
+    // Official rules allow taking past 10; excess must be returned at end of turn.
     if (colors.length !== required) {
       return {
         valid: false,
@@ -80,15 +73,9 @@ export class RuleEngine {
   static validateTakeTwoTokens(
     color: GemColor,
     tokenSupply: TokenSupply,
-    playerTokens: TokenInventory
+    _playerTokens?: TokenInventory
   ): { valid: boolean; error?: string } {
-    const totalTokens = this.getTotalTokenCount(playerTokens);
-    
-    // Check if taking 2 tokens would exceed limit
-    if (totalTokens + 2 > GAME_CONSTANTS.PLAYER.MAX_TOKENS) {
-      return { valid: false, error: `Cannot take tokens - would exceed 10 token limit (currently have ${totalTokens})` };
-    }
-
+    // Official rules allow taking past 10; excess must be returned at end of turn.
     if (color === GemColor.GOLD) {
       return { valid: false, error: 'Cannot take gold tokens this way' };
     }

@@ -72,7 +72,7 @@ export function PlayerDetails({
         <PlayerCards cards={player.cards} />
       </div>
 
-      {isCurrentPlayer && !player.isAI && (
+      {isCurrentPlayer && !player.isAI ? (
         <ReservedCards
           cards={player.reservedCards}
           playerTokens={player.tokens}
@@ -82,15 +82,15 @@ export function PlayerDetails({
           animatingCardId={animatingCardId}
           animatingCardType={animatingCardType}
         />
-      )}
-
-      {(player.isAI || !isCurrentPlayer) && player.reservedCards.length > 0 && (
-        <div>
-          <div className="mb-1 text-xs font-medium text-gray-200">
-            Reserved ({player.reservedCards.length})
-          </div>
-          <div className="text-xs italic text-gray-300">Hidden</div>
-        </div>
+      ) : (
+        player.reservedCards.length > 0 && (
+          <ReservedCards
+            cards={player.reservedCards}
+            playerTokens={player.tokens}
+            playerBonuses={player.bonuses}
+            faceDown
+          />
+        )
       )}
 
       {player.nobles.length > 0 && (
