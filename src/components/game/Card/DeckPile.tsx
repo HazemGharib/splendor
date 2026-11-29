@@ -210,7 +210,15 @@ export function MiniDeckPile({
         type="button"
         data-deck-pile
         data-deck-level={level}
-        onClick={onReserveBlind}
+        onClick={(e) => {
+          e.stopPropagation();
+          onReserveBlind?.();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.stopPropagation();
+          }
+        }}
         title={title}
         aria-label={title}
         className={cn(

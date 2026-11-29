@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GemColor } from '../../models/Card';
 import { TokenSupply } from '../../models/GameState';
 import { TokenInventory } from '../../models/Player';
@@ -81,6 +81,7 @@ export function ActionBar({
   onReserveInstead,
   canReserveInstead = true,
 }: ActionBarProps) {
+  const actionBarRef = useRef<HTMLDivElement | null>(null);
   const [selectedTokens, setSelectedTokens] = useState<GemColor[]>([]);
   const [justSelected, setJustSelected] = useState<GemColor | null>(null);
 
@@ -263,6 +264,28 @@ export function ActionBar({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleUndo closes over latest selection
   }, [canEndTurn, canUndo, disabled, onEndTurn]);
 
+  useEffect(() => {
+    const bar = actionBarRef.current;
+    if (!bar) return;
+
+    const publishHeight = () => {
+      const height = Math.ceil(bar.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--action-bar-height', `${height}px`);
+    };
+
+    publishHeight();
+
+    const observer = new ResizeObserver(publishHeight);
+    observer.observe(bar);
+    window.addEventListener('resize', publishHeight);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', publishHeight);
+      document.documentElement.style.removeProperty('--action-bar-height');
+    };
+  }, []);
+
   const showReserveInstead =
     pendingAction?.type === 'PURCHASE' &&
     !pendingAction.fromReserved &&
@@ -270,6 +293,7 @@ export function ActionBar({
 
   return (
     <div
+      ref={actionBarRef}
       id="action-bar"
       className="tool-bar-glass fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
       role="region"
