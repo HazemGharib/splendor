@@ -1,5 +1,6 @@
 import { GemColor } from '../../models/Card';
 import { PlayerState } from '../../models/Player';
+import { PendingAction } from '../../models/PendingAction';
 import { GAME_CONSTANTS } from '../../utils/constants';
 import { GemIllustration, type GemKind } from '../game/Gem/GemIllustration';
 import { PlayerDetails } from '../game/Player/PlayerArea';
@@ -16,6 +17,7 @@ import type { CardAnimationType } from '../../hooks/useCardActionAnimation';
 interface TurnIndicatorProps {
   currentPlayer: PlayerState;
   hasPerformedAction: boolean;
+  pendingAction?: PendingAction | null;
   isAIThinking?: boolean;
   compact?: boolean;
   className?: string;
@@ -241,9 +243,13 @@ function TokenCapacity({ totalTokens, compact }: { totalTokens: number; compact?
 function StatusMessage({
   currentPlayer,
   hasPerformedAction,
+  pendingAction,
   isAIThinking,
   compact,
-}: Pick<TurnIndicatorProps, 'currentPlayer' | 'hasPerformedAction' | 'isAIThinking' | 'compact'>) {
+}: Pick<
+  TurnIndicatorProps,
+  'currentPlayer' | 'hasPerformedAction' | 'pendingAction' | 'isAIThinking' | 'compact'
+>) {
   if (currentPlayer.isAI && isAIThinking) {
     return (
       <div className="flex items-center gap-2">
@@ -259,18 +265,18 @@ function StatusMessage({
     );
   }
 
-  if (!currentPlayer.isAI && !hasPerformedAction) {
+  if (!currentPlayer.isAI && pendingAction && !hasPerformedAction) {
     return (
-      <p className={cn('text-yellow-400', compact ? 'text-xs font-semibold' : 'text-xs sm:text-sm italic')}>
-        Your turn
+      <p className={cn('text-amber-300', compact ? 'text-xs font-semibold' : 'text-xs sm:text-sm italic')}>
+        Action ready — End Turn
       </p>
     );
   }
 
-  if (!currentPlayer.isAI && hasPerformedAction) {
+  if (!currentPlayer.isAI && !hasPerformedAction) {
     return (
-      <p className={cn('text-green-400', compact ? 'text-xs font-medium' : 'text-xs sm:text-sm italic')}>
-        Turn ending…
+      <p className={cn('text-yellow-400', compact ? 'text-xs font-semibold' : 'text-xs sm:text-sm italic')}>
+        Your turn
       </p>
     );
   }
@@ -314,6 +320,7 @@ function ExpandedDetails({
 export function TurnIndicator({
   currentPlayer,
   hasPerformedAction,
+  pendingAction = null,
   isAIThinking,
   compact = false,
   className,
@@ -364,6 +371,7 @@ export function TurnIndicator({
                   <StatusMessage
                     currentPlayer={currentPlayer}
                     hasPerformedAction={hasPerformedAction}
+                    pendingAction={pendingAction}
                     isAIThinking={isAIThinking}
                     compact
                   />
@@ -417,6 +425,7 @@ export function TurnIndicator({
                 <StatusMessage
                   currentPlayer={currentPlayer}
                   hasPerformedAction={hasPerformedAction}
+                  pendingAction={pendingAction}
                   isAIThinking={isAIThinking}
                 />
               </div>
@@ -440,6 +449,7 @@ export function TurnIndicator({
                 <StatusMessage
                   currentPlayer={currentPlayer}
                   hasPerformedAction={hasPerformedAction}
+                  pendingAction={pendingAction}
                   isAIThinking={isAIThinking}
                 />
               </div>

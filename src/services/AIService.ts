@@ -177,12 +177,28 @@ export class AIService {
       }
     }
     
-    // Evaluate taking 3 different tokens (if won't exceed limit)
-    if (totalTokens + 3 <= 10) {
-      const availableColors = gemColors.filter(color => supply[color] > 0);
-      
-      if (availableColors.length >= 3) {
-        // Try different combinations and pick best
+    // Evaluate taking different tokens (up to 3; fewer when bank is scarce)
+    const availableColors = gemColors.filter((color) => supply[color] > 0);
+    const required = Math.min(3, availableColors.length);
+
+    if (required > 0 && totalTokens + required <= 10) {
+      if (required === 1) {
+        const colors = [availableColors[0]];
+        moves.push({
+          move: { type: 'TAKE_THREE', colors },
+          score: this.scoreTokenCollection(colors, player),
+        });
+      } else if (required === 2) {
+        for (let i = 0; i < availableColors.length - 1; i++) {
+          for (let j = i + 1; j < availableColors.length; j++) {
+            const colors = [availableColors[i], availableColors[j]];
+            moves.push({
+              move: { type: 'TAKE_THREE', colors },
+              score: this.scoreTokenCollection(colors, player),
+            });
+          }
+        }
+      } else {
         for (let i = 0; i < availableColors.length - 2; i++) {
           for (let j = i + 1; j < availableColors.length - 1; j++) {
             for (let k = j + 1; k < availableColors.length; k++) {

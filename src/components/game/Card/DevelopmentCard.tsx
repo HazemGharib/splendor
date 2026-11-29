@@ -15,6 +15,9 @@ interface DevelopmentCardProps {
   onReserve?: () => void;
   /** When reserve is shown but not allowed (e.g. 3 reserved or token cap). */
   reserveUnavailableLabel?: string;
+  /** Pending selection awaiting End Turn. */
+  selected?: boolean;
+  selectedAction?: 'PURCHASE' | 'RESERVE';
   animationType?: CardAnimationType | null;
   isAnimating?: boolean;
   isNew?: boolean;
@@ -45,13 +48,15 @@ export function DevelopmentCardComponent({
   showReserveOption = false,
   onReserve,
   reserveUnavailableLabel,
+  selected = false,
+  selectedAction,
   animationType,
   isAnimating = false,
   isNew = false,
 }: DevelopmentCardProps) {
   const backgroundUrl = getCardBackground(card.level, card.bonus);
   const isInteractive = Boolean(onClick && !disabled && !isAnimating);
-  const showAffordableHint = isInteractive && affordable;
+  const showAffordableHint = isInteractive && affordable && !selected;
 
   return (
     <div
@@ -63,9 +68,10 @@ export function DevelopmentCardComponent({
         isInteractive && 'cursor-pointer hover:scale-[1.03] hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] active:translate-y-0',
         isInteractive && levelGlow[card.level],
         showAffordableHint && 'ring-2 ring-green-400/70 shadow-lg shadow-green-500/25',
+        selected && 'ring-2 ring-amber-400 shadow-lg shadow-amber-500/30 scale-[1.02]',
         !affordable && onClick === undefined && !disabled && 'opacity-75 saturate-[0.85]',
-        disabled && 'opacity-50 cursor-not-allowed',
-        !onClick && !disabled && 'opacity-90',
+        disabled && !selected && 'opacity-50 cursor-not-allowed',
+        !onClick && !disabled && !selected && 'opacity-90',
         isNew && !isAnimating && 'card-enter',
         isAnimating && animationType && animationClasses[animationType]
       )}
@@ -113,9 +119,15 @@ export function DevelopmentCardComponent({
             <CardCost cost={card.cost} />
           </div>
 
+          {selected && (
+            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+              {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}
+            </p>
+          )}
+
           {showAffordableHint && (
             <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-green-300/90">
-              Tap to purchase
+              Tap to select
             </p>
           )}
 

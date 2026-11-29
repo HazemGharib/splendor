@@ -31,6 +31,8 @@ interface CardGridProps {
   tokenSupply?: TokenSupply;
   disabled?: boolean;
   level: 1 | 2 | 3;
+  selectedCardId?: string | null;
+  pendingActionType?: 'PURCHASE' | 'RESERVE' | null;
   animatingCardId?: string | null;
   animatingCardType?: CardAnimationType | null;
 }
@@ -46,6 +48,8 @@ export function CardGrid({
   tokenSupply,
   disabled,
   level,
+  selectedCardId,
+  pendingActionType,
   animatingCardId,
   animatingCardType,
 }: CardGridProps) {
@@ -115,6 +119,10 @@ export function CardGrid({
                   showReserveOption={!!onReserve}
                   reserveUnavailableLabel={reserveUnavailableLabel}
                   disabled={disabled || isAnimating}
+                  selected={selectedCardId === card.id}
+                  selectedAction={
+                    selectedCardId === card.id ? pendingActionType ?? undefined : undefined
+                  }
                   isAnimating={isAnimating}
                   animationType={isAnimating ? animatingCardType : null}
                   isNew={isNew}
