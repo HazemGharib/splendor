@@ -105,10 +105,18 @@ export function GameSetup({
     }
   };
 
+  const splashCompact = !playAgainstAI && selectedCount >= 3;
+
   return (
-    <div className="min-h-screen bg-gray-950">
-      <div className="min-h-screen flex flex-col lg:flex-row">
-        <div className="relative w-full lg:w-[60%] h-[36vh] sm:h-[40vh] lg:h-screen flex-shrink-0">
+    <div className="min-h-dvh bg-gray-950">
+      <div className="min-h-dvh flex flex-col lg:flex-row">
+        <div
+          className={cn(
+            'relative w-full lg:w-[60%] flex-shrink-0 transition-[height] duration-300',
+            splashCompact ? 'h-[20vh] sm:h-[24vh]' : 'h-[28vh] sm:h-[36vh]',
+            'lg:h-screen'
+          )}
+        >
           <img
             src="/assets/splendor-splash.webp"
             alt="Splendor"
@@ -119,9 +127,9 @@ export function GameSetup({
           <div className="absolute inset-0 bg-gradient-to-b lg:bg-gradient-to-r from-transparent via-gray-950/30 to-gray-950 lg:from-gray-950/60 lg:via-gray-950/0 lg:to-gray-950/95" />
         </div>
 
-        <div className="flex-1 flex items-start lg:items-center justify-center p-3 sm:p-4 lg:p-8 bg-gray-950">
-          <div className="w-full max-w-md">
-            <div className="bg-gray-300/20 backdrop-blur-2xl p-4 sm:p-5 rounded-xl shadow-2xl border border-white/10">
+        <div className="flex-1 flex flex-col items-stretch lg:items-center justify-start lg:justify-center p-3 sm:p-4 lg:p-8 bg-gray-950 pb-safe">
+          <div className="w-full max-w-md mx-auto flex flex-col flex-1 lg:flex-none min-h-0">
+            <div className="bg-gray-300/20 backdrop-blur-2xl p-4 sm:p-5 rounded-xl shadow-2xl border border-white/10 flex flex-col flex-1 lg:flex-none min-h-0">
               <div className="text-center mb-3 sm:mb-4">
                 <h1
                   className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-1 select-none"
@@ -135,7 +143,7 @@ export function GameSetup({
 
               <div className="h-px bg-gradient-to-r from-transparent via-gray-600/50 to-transparent mb-3 sm:mb-4" />
 
-              <div className="space-y-3 sm:space-y-4">
+              <div className="space-y-3 sm:space-y-4 flex-1 flex flex-col min-h-0">
                 {showResumePrompt && (
                   <div className="rounded-lg border border-amber-500/30 bg-amber-900/20 p-3 space-y-3">
                     <div>
@@ -223,6 +231,7 @@ export function GameSetup({
                   </div>
                 </div>
 
+                <div className="flex-1 min-h-0 overflow-y-auto">
                 {playAgainstAI ? (
                   <div>
                     <label className="block text-xs font-medium text-gray-400 mb-1.5">Your color</label>
@@ -254,7 +263,9 @@ export function GameSetup({
                     </div>
                   </div>
                 )}
+                </div>
 
+                <div className="sticky bottom-0 pt-2 mt-auto -mx-1 px-1 bg-gradient-to-t from-gray-900/80 via-gray-900/60 to-transparent">
                 <Button
                   onClick={() => {
                     trackEvent('setup_start_clicked', {
@@ -278,6 +289,7 @@ export function GameSetup({
                 >
                   Start Game
                 </Button>
+                </div>
                   </>
                 )}
               </div>

@@ -10,25 +10,58 @@ export class RuleEngine {
     return Object.values(tokens).reduce((sum, val) => sum + val, 0);
   }
 
+  /** Gem colors (excluding gold) with at least one token in the bank. */
+  static getAvailableGemColors(tokenSupply: TokenSupply): GemColor[] {
+    const gemColors = [
+      GemColor.EMERALD,
+      GemColor.DIAMOND,
+      GemColor.SAPPHIRE,
+      GemColor.ONYX,
+      GemColor.RUBY,
+    ];
+    return gemColors.filter((color) => tokenSupply[color] > 0);
+  }
+
+  /**
+   * How many different gems a player must take when choosing "different colors".
+   * Normally 3; when fewer than 3 colors remain in the bank, they may take all remaining.
+   */
+  static getRequiredDifferentTokenCount(tokenSupply: TokenSupply): number {
+    return Math.min(3, this.getAvailableGemColors(tokenSupply).length);
+  }
+
   static validateTakeThreeTokens(
     colors: GemColor[],
     tokenSupply: TokenSupply,
     playerTokens: TokenInventory
   ): { valid: boolean; error?: string } {
     const totalTokens = this.getTotalTokenCount(playerTokens);
-    
-    // Check if taking tokens would exceed limit
-    if (totalTokens + 3 > GAME_CONSTANTS.PLAYER.MAX_TOKENS) {
-      return { valid: false, error: `Cannot take tokens - would exceed 10 token limit (currently have ${totalTokens})` };
+    const required = this.getRequiredDifferentTokenCount(tokenSupply);
+
+    if (required === 0) {
+      return { valid: false, error: 'No gem tokens available in the bank' };
     }
 
-    if (colors.length !== 3) {
-      return { valid: false, error: 'Must select exactly 3 tokens' };
+    if (totalTokens + colors.length > GAME_CONSTANTS.PLAYER.MAX_TOKENS) {
+      return {
+        valid: false,
+        error: `Cannot take tokens - would exceed 10 token limit (currently have ${totalTokens})`,
+      };
+    }
+
+    if (colors.length !== required) {
+      return {
+        valid: false,
+        error:
+          required < 3
+            ? `Only ${required} gem color${required === 1 ? '' : 's'} left — take ${required}`
+            : 'Must select exactly 3 tokens',
+      };
     }
 
     const uniqueColors = new Set(colors);
-    if (uniqueColors.size !== 3) {
-      return { valid: false, error: 'Must select 3 different colors' };
+    if (uniqueColors.size !== colors.length) {
+      return { valid: false, error: 'All selected gems must be different colors' };
     }
 
     if (colors.includes(GemColor.GOLD)) {

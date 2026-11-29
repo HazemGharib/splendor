@@ -14,6 +14,8 @@ interface CardMarketProps {
   playerBonuses?: import('../../models/Player').BonusInventory;
   tokenSupply?: TokenSupply;
   disabled?: boolean;
+  selectedCardId?: string | null;
+  pendingActionType?: 'PURCHASE' | 'RESERVE' | null;
   animatingCardId?: string | null;
   animatingCardType?: CardAnimationType | null;
 }
@@ -27,9 +29,25 @@ export function CardMarket({
   playerBonuses,
   tokenSupply,
   disabled,
+  selectedCardId,
+  pendingActionType,
   animatingCardId,
   animatingCardType,
 }: CardMarketProps) {
+  const gridProps = {
+    onCardClick,
+    onReserve,
+    reservedCardCount,
+    playerTokens,
+    playerBonuses,
+    tokenSupply,
+    disabled,
+    selectedCardId,
+    pendingActionType,
+    animatingCardId,
+    animatingCardType,
+  };
+
   return (
     <GamePanel
       title="Card Market"
@@ -40,46 +58,20 @@ export function CardMarket({
         <CardGrid
           cards={market.level3.visible}
           deckCount={market.level3.deck.length}
-          onCardClick={onCardClick}
-          onReserve={onReserve}
-          reservedCardCount={reservedCardCount}
-          playerTokens={playerTokens}
-          playerBonuses={playerBonuses}
-          tokenSupply={tokenSupply}
-          disabled={disabled}
           level={3}
-          animatingCardId={animatingCardId}
-          animatingCardType={animatingCardType}
+          {...gridProps}
         />
-
         <CardGrid
           cards={market.level2.visible}
           deckCount={market.level2.deck.length}
-          onCardClick={onCardClick}
-          onReserve={onReserve}
-          reservedCardCount={reservedCardCount}
-          playerTokens={playerTokens}
-          playerBonuses={playerBonuses}
-          tokenSupply={tokenSupply}
-          disabled={disabled}
           level={2}
-          animatingCardId={animatingCardId}
-          animatingCardType={animatingCardType}
+          {...gridProps}
         />
-
         <CardGrid
           cards={market.level1.visible}
           deckCount={market.level1.deck.length}
-          onCardClick={onCardClick}
-          onReserve={onReserve}
-          reservedCardCount={reservedCardCount}
-          playerTokens={playerTokens}
-          playerBonuses={playerBonuses}
-          tokenSupply={tokenSupply}
-          disabled={disabled}
           level={1}
-          animatingCardId={animatingCardId}
-          animatingCardType={animatingCardType}
+          {...gridProps}
         />
       </div>
     </GamePanel>

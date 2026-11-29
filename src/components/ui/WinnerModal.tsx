@@ -13,9 +13,11 @@ import { fireWinnerConfetti } from '../../utils/winnerConfetti';
 
 interface WinnerModalProps {
   winner: PlayerState;
+  /** Return to main/setup menu (replaces unreliable window.close). */
+  onExit?: () => void;
 }
 
-export function WinnerModal({ winner }: WinnerModalProps) {
+export function WinnerModal({ winner, onExit }: WinnerModalProps) {
   useEffect(() => {
     return fireWinnerConfetti(winner.color);
   }, [winner.color]);
@@ -43,7 +45,11 @@ export function WinnerModal({ winner }: WinnerModalProps) {
       display_mode: standalone ? 'standalone' : 'browser',
     });
 
-    window.close();
+    if (onExit) {
+      onExit();
+      return;
+    }
+    window.location.reload();
   };
 
   return (

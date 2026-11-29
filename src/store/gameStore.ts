@@ -7,6 +7,7 @@ import { shuffle } from '../utils/shuffle';
 import { GAME_CONSTANTS } from '../utils/constants';
 import { DevelopmentCard, GemColor } from '../models/Card';
 import { Noble } from '../models/Noble';
+import { PendingAction } from '../models/PendingAction';
 import { RuleEngine } from '../services/RuleEngine';
 import {
   clearGameProgress,
@@ -24,6 +25,15 @@ export interface NobleVisitAnnouncementPayload {
 export interface GameStore extends GameState {
   nobleVisitAnnouncement: NobleVisitAnnouncementPayload | null;
   dismissNobleVisitAnnouncement: () => void;
+  /** Human action awaiting End Turn — null until chosen / after commit or undo. */
+  pendingAction: PendingAction | null;
+  setPendingAction: (action: PendingAction | null) => void;
+  clearPendingAction: () => void;
+  /** Apply pendingAction to committed state (deck refill happens here). */
+  commitPendingAction: () => boolean;
+  /** Commit pending (if any) then advance turn. */
+  commitAndEndTurn: () => void;
+  returnToSetup: () => void;
   debugMode: boolean;
   toggleDebugMode: () => void;
   debugAddCard: (card: DevelopmentCard) => void;
@@ -81,12 +91,89 @@ export const useGameStore = create<GameStore>()(
     winner: null,
     turnCount: 0,
     hasPerformedAction: false,
+    pendingAction: null,
     debugMode: false,
     nobleVisitAnnouncement: null,
 
     dismissNobleVisitAnnouncement: () =>
       set((state) => {
         state.nobleVisitAnnouncement = null;
+      }),
+
+    setPendingAction: (action) =>
+      set((state) => {
+        if (state.hasPerformedAction) return;
+        state.pendingAction = action;
+      }),
+
+    clearPendingAction: () =>
+      set((state) => {
+        state.pendingAction = null;
+      }),
+
+    commitPendingAction: () => {
+      const { pendingAction, hasPerformedAction } = get();
+      if (!pendingAction || hasPerformedAction) return false;
+
+      switch (pendingAction.type) {
+        case 'TAKE_TWO':
+          get().takeTwoTokens(pendingAction.color);
+          break;
+        case 'TAKE_THREE':
+          get().takeThreeTokens(pendingAction.colors);
+          break;
+        case 'PURCHASE':
+          get().purchaseCard(pendingAction.cardId, pendingAction.fromReserved);
+          break;
+        case 'RESERVE': {
+          const ok = get().reserveCard(pendingAction.cardId);
+          if (!ok) {
+            set((state) => {
+              state.pendingAction = null;
+            });
+            return false;
+          }
+          break;
+        }
+      }
+
+      set((state) => {
+        state.pendingAction = null;
+      });
+      return get().hasPerformedAction;
+    },
+
+    commitAndEndTurn: () => {
+      const committed = get().commitPendingAction();
+      if (!committed && !get().hasPerformedAction) return;
+      get().endTurn();
+    },
+
+    returnToSetup: () =>
+      set((state) => {
+        clearGameProgress();
+        state.phase = GamePhase.SETUP;
+        state.players = [];
+        state.winner = null;
+        state.turnCount = 0;
+        state.hasPerformedAction = false;
+        state.pendingAction = null;
+        state.currentPlayerIndex = 0;
+        state.nobles = [];
+        state.nobleVisitAnnouncement = null;
+        state.cardMarket = {
+          level1: { visible: [], deck: [] },
+          level2: { visible: [], deck: [] },
+          level3: { visible: [], deck: [] },
+        };
+        state.tokenSupply = {
+          emerald: 0,
+          diamond: 0,
+          sapphire: 0,
+          onyx: 0,
+          ruby: 0,
+          gold: 5,
+        };
       }),
 
     toggleDebugMode: () =>
@@ -341,19 +428,22 @@ export const useGameStore = create<GameStore>()(
         state.winner = null;
         state.turnCount = 0;
         state.hasPerformedAction = false;
+        state.pendingAction = null;
         state.nobleVisitAnnouncement = null;
       }),
 
     takeThreeTokens: (colors) =>
       set((state) => {
         if (state.hasPerformedAction) return;
-        
+
         const currentPlayer = state.players[state.currentPlayerIndex];
-        const totalTokens = RuleEngine.getTotalTokenCount(currentPlayer.tokens);
-        
-        // Validate before taking tokens
-        if (totalTokens + 3 > GAME_CONSTANTS.PLAYER.MAX_TOKENS) return;
-        
+        const validation = RuleEngine.validateTakeThreeTokens(
+          colors,
+          state.tokenSupply,
+          currentPlayer.tokens
+        );
+        if (!validation.valid) return;
+
         colors.forEach((color) => {
           if (color !== GemColor.GOLD && state.tokenSupply[color] > 0) {
             currentPlayer.tokens[color] += 1;
@@ -361,6 +451,7 @@ export const useGameStore = create<GameStore>()(
           }
         });
         state.hasPerformedAction = true;
+        state.pendingAction = null;
       }),
 
     takeTwoTokens: (color) =>
@@ -377,6 +468,7 @@ export const useGameStore = create<GameStore>()(
           currentPlayer.tokens[color] += 2;
           state.tokenSupply[color] -= 2;
           state.hasPerformedAction = true;
+          state.pendingAction = null;
         }
       }),
 
@@ -460,6 +552,7 @@ export const useGameStore = create<GameStore>()(
         currentPlayer.prestige += card.prestige;
         currentPlayer.bonuses[card.bonus] += 1;
         state.hasPerformedAction = true;
+        state.pendingAction = null;
       }),
 
     reserveCard: (cardId) => {
@@ -508,6 +601,7 @@ export const useGameStore = create<GameStore>()(
             state.tokenSupply.gold -= 1;
           }
           state.hasPerformedAction = true;
+          state.pendingAction = null;
           didReserve = true;
         }
       });
@@ -562,6 +656,7 @@ export const useGameStore = create<GameStore>()(
 
           state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
           state.hasPerformedAction = false;
+          state.pendingAction = null;
 
           if (state.currentPlayerIndex === 0) {
             state.turnCount += 1;
@@ -611,6 +706,7 @@ export const useGameStore = create<GameStore>()(
         state.winner = saved.winner;
         state.turnCount = saved.turnCount;
         state.hasPerformedAction = saved.hasPerformedAction;
+        state.pendingAction = null;
         state.nobleVisitAnnouncement = null;
       });
 
