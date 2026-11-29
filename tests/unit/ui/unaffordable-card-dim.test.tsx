@@ -25,9 +25,9 @@ describe('unaffordable card dimming', () => {
       name: /Level 1 card, 1 prestige, ruby bonus — open Buy or Reserve/i,
     });
     expect(unaffordable).toHaveClass('card-unaffordable-dim');
-    const artImage = unaffordable.querySelector('img');
-    expect(artImage).toHaveClass('opacity-[0.55]');
-    expect(artImage).toHaveClass('saturate-[0.6]');
+    const artLayer = unaffordable.querySelector('[data-card-art-layer]');
+    expect(artLayer).toHaveClass('opacity-[0.55]');
+    expect(artLayer).toHaveClass('saturate-[0.6]');
     await user.click(unaffordable);
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
 
@@ -39,10 +39,23 @@ describe('unaffordable card dimming', () => {
       name: /Level 1 card, 1 prestige, ruby bonus — open Buy or Reserve/i,
     });
     expect(affordable).not.toHaveClass('card-unaffordable-dim');
-    const affordableArtImage = affordable.querySelector('img');
-    expect(affordableArtImage).not.toHaveClass('opacity-[0.55]');
-    expect(affordableArtImage).not.toHaveClass('saturate-[0.6]');
+    const affordableArtLayer = affordable.querySelector('[data-card-art-layer]');
+    expect(affordableArtLayer).not.toHaveClass('opacity-[0.55]');
+    expect(affordableArtLayer).not.toHaveClass('saturate-[0.6]');
     await user.click(affordable);
     expect(onOpenMenu2).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <DevelopmentCardComponent
+        card={card}
+        affordable={false}
+        suppressUnaffordableDim
+        onOpenMenu={onOpenMenu2}
+      />
+    );
+    const suppressed = screen.getByRole('button', {
+      name: /Level 1 card, 1 prestige, ruby bonus — open Buy or Reserve/i,
+    });
+    expect(suppressed).not.toHaveClass('card-unaffordable-dim');
   });
 });

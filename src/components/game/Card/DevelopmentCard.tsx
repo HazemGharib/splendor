@@ -119,25 +119,30 @@ export function DevelopmentCardComponent({
           : undefined
       }
     >
-      <img
-        src={backgroundUrl}
-        alt=""
+      <div
+        data-card-art-layer
         className={cn(
-          'absolute inset-0 h-full w-full object-cover',
+          'absolute inset-0',
           showUnaffordableDim &&
             'opacity-[0.55] saturate-[0.6] transition-[opacity,filter] duration-200 motion-reduce:transition-none'
         )}
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-      />
-
-      {showAffordableHint && (
-        <div
-          className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-br from-gilt-bright/15 via-transparent to-gilt/10"
-          aria-hidden
+      >
+        <img
+          src={backgroundUrl}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          draggable={false}
+          loading="lazy"
+          decoding="async"
         />
-      )}
+
+        {showAffordableHint && (
+          <div
+            className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-br from-gilt-bright/15 via-transparent to-gilt/10"
+            aria-hidden
+          />
+        )}
+      </div>
 
       {showAffordableHint && !compact && <AffordableSeal />}
 
