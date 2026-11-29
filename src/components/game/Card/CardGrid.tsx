@@ -113,8 +113,10 @@ export function CardGrid({
               <MiniDeckPile
                 level={level}
                 count={deckCount}
-                onReserveBlind={canReserveBlind ? onReserveBlind : undefined}
-                disabled={disabled || reservedSlotsFull}
+                // Always pass the handler so Konami Level III / I taps work while
+                // reserve is locked; MiniDeckPile only shows Reserve when allowed.
+                onReserveBlind={onReserveBlind}
+                disabled={disabled || reservedSlotsFull || !canReserveBlind}
               />
             </div>
             <CollapsibleToggle />

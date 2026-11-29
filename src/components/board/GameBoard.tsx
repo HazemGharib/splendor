@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import { GamePhase } from '../../models/GameState';
 import { CardMarket } from './CardMarket';
@@ -13,8 +13,11 @@ import { ActionBar } from '../ui/ActionBar';
 import { NobleVisitAnnouncement } from '../ui/NobleVisitAnnouncement';
 import { NobleSelectionModal } from '../ui/NobleSelectionModal';
 import { DiscardTokensModal } from '../ui/DiscardTokensModal';
+import { KonamiPlaceholder } from '../ui/KonamiPlaceholder';
 import { AIService } from '../../services/AIService';
 import { useSplendorTitleDebugTap } from '../../hooks/useDebugEasterEgg';
+import { useKonamiEasterEgg } from '../../hooks/useKonamiEasterEgg';
+import { useKonamiBoardSwipe } from '../../hooks/useKonamiBoardSwipe';
 import { useCardActionAnimation } from '../../hooks/useCardActionAnimation';
 import { trackEvent } from '../../services/analytics/posthogClient';
 import { PendingAction } from '../../models/PendingAction';
@@ -99,6 +102,22 @@ export function GameBoard() {
   const titleBlessingTimeoutRef = useRef<number | null>(null);
   const currentPlayer = players[currentPlayerIndex];
   const onSplendorTitleDebugTap = useSplendorTitleDebugTap();
+
+  // Konami detection only — visual reveal TBD (see KonamiPlaceholder TODO)
+  const { konamiTriggered, feedInput, handleDeckTap } = useKonamiEasterEgg();
+  const onKonamiSwipe = useCallback(
+    (input: Parameters<typeof feedInput>[0]) => {
+      feedInput(input);
+    },
+    [feedInput]
+  );
+  const {
+    setZoneRef: setKonamiSwipeZoneRef,
+    onPointerDown: onKonamiPointerDown,
+    onPointerMove: onKonamiPointerMove,
+    onPointerUp: onKonamiPointerUp,
+    onPointerCancel: onKonamiPointerCancel,
+  } = useKonamiBoardSwipe(onKonamiSwipe);
 
   const TITLE_BLESSING_WINDOW_MS = 5000;
   const TITLE_BLESSING_TAPS_REQUIRED = 5;
@@ -267,7 +286,26 @@ export function GameBoard() {
   };
 
   const handleSelectReserveBlind = (level: 1 | 2 | 3) => {
-    if (hasPerformedAction || awaitingTokenDiscard || pendingNobleChoices) return;
+    // Mobile Konami ending: Level III then Level I taps must not reserve
+    if (handleDeckTap(level)) return;
+
+    // Deck stays tappable for Konami while locked; only then gate real reserves
+    if (
+      hasPerformedAction ||
+      awaitingTokenDiscard ||
+      pendingNobleChoices ||
+      phase === GamePhase.GAME_OVER ||
+      currentPlayer?.isAI ||
+      pendingAction?.type === 'TAKE_TWO' ||
+      pendingAction?.type === 'TAKE_THREE'
+    ) {
+      return;
+    }
+    const levelKey = `level${level}` as const;
+    if (cardMarket[levelKey].deck.length === 0) return;
+    if ((currentPlayer?.reservedCards.length ?? 0) >= GAME_CONSTANTS.PLAYER.MAX_RESERVED_CARDS) {
+      return;
+    }
     trackEvent('reserve_deck_clicked', {
       component_id: 'card_market',
       level,
@@ -434,7 +472,14 @@ export function GameBoard() {
             ))}
           </aside>
 
-          <main className="order-1 min-w-0 lg:order-1">
+          <main
+            ref={setKonamiSwipeZoneRef}
+            className="order-1 min-w-0 lg:order-1"
+            onPointerDown={onKonamiPointerDown}
+            onPointerMove={onKonamiPointerMove}
+            onPointerUp={onKonamiPointerUp}
+            onPointerCancel={onKonamiPointerCancel}
+          >
             <CardMarket
               market={cardMarket}
               onCardClick={handleSelectPurchase}
@@ -514,6 +559,8 @@ export function GameBoard() {
         {debugMode && <DebugPanel />}
       </Suspense>
       <NobleVisitAnnouncement />
+      {/* TODO(konami-visual): replace placeholder when merchant reveal is approved */}
+      <KonamiPlaceholder active={konamiTriggered} />
     </div>
   );
 }

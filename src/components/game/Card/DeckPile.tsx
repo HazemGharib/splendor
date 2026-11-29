@@ -147,6 +147,9 @@ export function MiniDeckPile({
   disabled?: boolean;
 }) {
   const canReserve = Boolean(onReserveBlind) && !disabled && count > 0;
+  // Keep the pile tappable whenever a handler exists so Konami deck taps still
+  // work while reserve is locked; the handler decides whether to reserve.
+  const isTappable = Boolean(onReserveBlind);
   const title = canReserve
     ? `Reserve top Level ${level} card (face-down)`
     : `${count} card${count === 1 ? '' : 's'} face-down in level ${level} deck`;
@@ -182,16 +185,19 @@ export function MiniDeckPile({
     </>
   );
 
-  if (canReserve) {
+  if (isTappable) {
     return (
       <button
         type="button"
+        data-deck-pile
+        data-deck-level={level}
         onClick={onReserveBlind}
         title={title}
         aria-label={title}
         className={cn(
           'relative flex h-[72px] w-[52px] flex-shrink-0 touch-manipulation rounded-md',
-          'ring-offset-2 ring-offset-bg transition hover:ring-2 hover:ring-gilt-bright/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt-bright'
+          canReserve &&
+            'ring-offset-2 ring-offset-bg transition hover:ring-2 hover:ring-gilt-bright/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt-bright'
         )}
       >
         {inner}
@@ -201,6 +207,8 @@ export function MiniDeckPile({
 
   return (
     <div
+      data-deck-pile
+      data-deck-level={level}
       className="relative flex h-[72px] w-[52px] flex-shrink-0 touch-manipulation"
       title={title}
     >

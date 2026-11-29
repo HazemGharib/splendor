@@ -64,6 +64,7 @@ export function DevelopmentCardComponent({
 
   return (
     <div
+      data-development-card
       className={cn(
         'relative overflow-hidden touch-manipulation border-2',
         'shadow-lg shadow-black/40 ring-1 ring-fg/10',
