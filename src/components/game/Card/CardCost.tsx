@@ -35,7 +35,7 @@ export function CardCost({ cost, showDiscount, discount, compact = false }: Card
               'bg-raised border border-line/20 shadow-sm ring-1 ring-black/40',
               gemColors[color],
               compact
-                ? 'gap-0.5 px-1 py-0.5 text-[11px] leading-none'
+                ? 'gap-0.5 px-0.5 py-0.5 text-[12px] leading-none'
                 : 'gap-0.5 px-1 py-0.5 text-[11px] leading-none md:gap-1 md:px-1.5 md:py-1 md:text-sm'
             )}
           >

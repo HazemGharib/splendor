@@ -52,6 +52,7 @@ export function CardActionSheet({
 }: CardActionSheetProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const popoverWrapRef = useRef<HTMLDivElement>(null);
   const buyRef = useRef<HTMLButtonElement>(null);
   const reserveRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -59,6 +60,7 @@ export function CardActionSheet({
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   );
+  const [desktopPos, setDesktopPos] = useState<{ left: number; top: number } | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -67,6 +69,28 @@ export function CardActionSheet({
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
+
+  // Position desktop popover from measured panel size so it never covers the card.
+  useEffect(() => {
+    if (!open || isMobile || !anchorEl) {
+      setDesktopPos(null);
+      return;
+    }
+    const place = () => {
+      const anchor = anchorEl.getBoundingClientRect();
+      const measured = panelRef.current?.getBoundingClientRect();
+      const width = measured?.width || 320;
+      const height = Math.max(measured?.height || 0, 220);
+      setDesktopPos(placePopoverAroundAnchor(anchor, { width, height }));
+    };
+    place();
+    const t = window.setTimeout(place, 0);
+    window.addEventListener('resize', place);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('resize', place);
+    };
+  }, [open, isMobile, anchorEl, card.id, canAfford, canReserve, shortfall.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -243,11 +267,14 @@ export function CardActionSheet({
         onClick={onClose}
       />
       <div
+        ref={popoverWrapRef}
         className="absolute z-10 w-80"
         style={
-          anchorEl
-            ? placePopoverAroundAnchor(anchorEl.getBoundingClientRect())
-            : { left: '50%', top: '40%', transform: 'translate(-50%, -50%)' }
+          desktopPos
+            ? { left: desktopPos.left, top: desktopPos.top }
+            : anchorEl
+              ? placePopoverAroundAnchor(anchorEl.getBoundingClientRect())
+              : { left: '50%', top: '40%', transform: 'translate(-50%, -50%)' }
         }
       >
         {panel}

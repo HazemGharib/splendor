@@ -84,23 +84,19 @@ describe('placePopoverAroundAnchor', () => {
   it('places above when below would overlap the card', () => {
     // Card bottom near viewport bottom — old Math.min clamp put popover over costs
     const anchor = new DOMRect(400, 405, 176, 240); // bottom = 645
-    const pos = placePopoverAroundAnchor(anchor, { viewport, height: 260 });
-    expect(pos.top + 260).toBeLessThanOrEqual(anchor.top);
+    const pos = placePopoverAroundAnchor(anchor, { viewport, height: 300 });
+    expect(pos.top + 300).toBeLessThanOrEqual(anchor.top);
     expect(pos.top).toBeLessThan(anchor.top);
   });
 
   it('never starts the popover inside the card bounds when cramped', () => {
     const anchor = new DOMRect(400, 500, 176, 240); // bottom 740
-    const pos = placePopoverAroundAnchor(anchor, { viewport, height: 260 });
-    const overlapsCard =
-      pos.top < anchor.bottom && pos.top + 260 > anchor.top &&
-      pos.left < anchor.right && pos.left + 320 > anchor.left;
-    // Above placement: top + height <= anchor.top
-    const fullyAbove = pos.top + 260 <= anchor.top + 0.5;
+    const h = 300;
+    const pos = placePopoverAroundAnchor(anchor, { viewport, height: h });
+    const fullyAbove = pos.top + h <= anchor.top + 0.5;
     const fullyBelow = pos.top >= anchor.bottom - 0.5;
     const fullyBeside =
       pos.left >= anchor.right - 0.5 || pos.left + 320 <= anchor.left + 0.5;
     expect(fullyAbove || fullyBelow || fullyBeside).toBe(true);
-    expect(overlapsCard && !(fullyAbove || fullyBelow || fullyBeside)).toBe(false);
   });
 });

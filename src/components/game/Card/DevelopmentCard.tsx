@@ -70,7 +70,8 @@ export function DevelopmentCardComponent({
         'transition-[transform,box-shadow,opacity] duration-base ease-out',
         levelFrameClasses[card.level],
         compact
-          ? 'aspect-[11/15] h-auto w-full rounded-lg'
+          ? // Taller than 11/15 so 3-cost rows stay unclipped at ~80px width
+            'aspect-[10/15] h-auto w-full min-h-[7.5rem] rounded-lg'
           : 'h-60 w-44 rounded-xl',
         isInteractive &&
           (compact
@@ -132,12 +133,12 @@ export function DevelopmentCardComponent({
       {showAffordableHint && !compact && <AffordableSeal />}
 
       <div
-        className={cn('relative z-10 flex h-full flex-col', compact ? 'p-1.5' : 'p-3')}
+        className={cn('relative z-10 flex h-full flex-col', compact ? 'p-1' : 'p-3')}
       >
         <div
           className={cn(
-            'flex items-start justify-between gap-1 bg-gradient-to-b from-black/70 to-transparent',
-            compact && '-m-1.5 mb-0 p-1'
+            'flex shrink-0 items-start justify-between gap-1 bg-gradient-to-b from-black/70 to-transparent',
+            compact && 'p-0.5'
           )}
         >
           <CardPrestige prestige={card.prestige} compact={compact} />
@@ -151,7 +152,7 @@ export function DevelopmentCardComponent({
 
         <div
           className={cn(
-            'flex flex-1 items-start justify-start',
+            'flex min-h-0 flex-1 items-start justify-start',
             compact ? 'mt-0.5' : '-mt-1'
           )}
         >
@@ -160,11 +161,12 @@ export function DevelopmentCardComponent({
 
         <div
           className={cn(
-            'bg-gradient-to-t from-black/80 to-transparent',
-            compact ? '-m-1.5 mt-0 p-1 pt-2' : '-m-3 mt-0 p-2 pt-4'
+            'shrink-0 bg-gradient-to-t from-black/85 to-transparent',
+            compact ? 'mt-auto p-0.5 pt-1.5' : '-m-3 mt-0 p-2 pt-4'
           )}
         >
-          <div className={cn('flex items-end', compact ? 'min-h-[28px]' : 'min-h-[52px]')}>
+          {/* Reserve space for a wrapped 2-line cost row on compact cards */}
+          <div className={cn('flex items-end', compact ? 'min-h-[2.25rem]' : 'min-h-[52px]')}>
             <CardCost cost={card.cost} compact={compact} />
           </div>
 
