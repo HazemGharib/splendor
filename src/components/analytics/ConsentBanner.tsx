@@ -26,7 +26,7 @@ export function ConsentBanner() {
   return (
     <>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center p-2 sm:p-3">
-        <div className="pointer-events-auto w-full max-w-lg rounded-xl border border-line bg-raised/95 p-3 shadow-xl shadow-black/40 backdrop-blur sm:p-4">
+        <div className="pointer-events-auto w-full max-w-lg rounded-xl border border-line/10 bg-raised/95 p-3 shadow-xl shadow-black/40 backdrop-blur sm:p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <div className="min-w-0 flex-1">
               <p className="text-xs sm:text-sm text-fg">

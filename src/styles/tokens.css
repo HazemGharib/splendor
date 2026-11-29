@@ -4,66 +4,120 @@
    * Values lean on the approved theme-d palette where they fit, while
    * keeping the overall dark board look close to today's UI. Phase 2
    * can restyle by swapping these variables (and a few surface recipes).
+   *
+   * Each solid color has a matching `--*-rgb` channel triplet so Tailwind
+   * opacity modifiers (`bg-bg/95`, `border-gilt/40`, …) work via
+   * `rgb(var(--x-rgb) / <alpha-value>)`.
    */
 
   /* ── Surfaces ─────────────────────────────────────────────── */
   --bg: #0a0908;
+  --bg-rgb: 10 9 8;
   --bg-deep: #070605;
+  --bg-deep-rgb: 7 6 5;
   --raised: #1a1612;
+  --raised-rgb: 26 22 18;
   --surface: #221c17;
+  --surface-rgb: 34 28 23;
   --surface-2: #2c241c;
+  --surface-2-rgb: 44 36 28;
   --velvet: #3a1e2a;
+  --velvet-rgb: 58 30 42;
   --velvet-deep: #2a161f;
+  --velvet-deep-rgb: 42 22 31;
 
   /* ── Text / ink ───────────────────────────────────────────── */
   --text: #f3ead8;
+  --text-rgb: 243 234 216;
   --text-muted: #b9a98e;
+  --text-muted-rgb: 185 169 142;
   --ink: #2b2118;
+  --ink-rgb: 43 33 24;
   --ink-muted: #5c4e3d;
+  --ink-muted-rgb: 92 78 61;
 
   /* ── Accents (gilt / gold) ────────────────────────────────── */
   --gilt: #c9a24a;
+  --gilt-rgb: 201 162 74;
   --gilt-bright: #e8c66a;
+  --gilt-bright-rgb: 232 198 106;
   --gilt-dim: rgba(201, 162, 74, 0.28);
+  --gilt-dim-rgb: 201 162 74;
   --accent: var(--gilt);
+  --accent-rgb: var(--gilt-rgb);
   --danger: #d0623a;
+  --danger-rgb: 208 98 58;
   --success: #6a9b72;
+  --success-rgb: 106 155 114;
   --warning: #d4a017;
+  --warning-rgb: 212 160 23;
   --hint: #9fc7a8;
+  --hint-rgb: 159 199 168;
 
   /* ── Parchment (card faces / plates) ──────────────────────── */
   --parch: #efe3c8;
+  --parch-rgb: 239 227 200;
   --parch-2: #e2d2ae;
+  --parch-2-rgb: 226 210 174;
 
-  /* ── Borders / overlays ───────────────────────────────────── */
-  --border: rgba(243, 234, 216, 0.1);
-  --border-strong: rgba(201, 162, 74, 0.35);
-  --overlay: rgba(0, 0, 0, 0.45);
-  --scrim: rgba(7, 6, 5, 0.85);
+  /* ── Borders / overlays (solid channels; opacity via Tailwind) */
+  --border: #f3ead8;
+  --border-rgb: 243 234 216;
+  --border-strong: #c9a24a;
+  --border-strong-rgb: 201 162 74;
+  --overlay: #000000;
+  --overlay-rgb: 0 0 0;
+  --scrim: #070605;
+  --scrim-rgb: 7 6 5;
 
   /* ── Level metals (NOT gem colors) ────────────────────────── */
   --bronze: #9a6a3a;
+  --bronze-rgb: 154 106 58;
   --bronze-deep: #6e4a28;
+  --bronze-deep-rgb: 110 74 40;
   --silver: #a9adb3;
+  --silver-rgb: 169 173 179;
   --silver-deep: #6e737a;
+  --silver-deep-rgb: 110 115 122;
   --goldm: #c9a24a;
+  --goldm-rgb: 201 162 74;
   --goldm-deep: #8a6e2e;
+  --goldm-deep-rgb: 138 110 46;
 
-  /* ── Gem colors (canonical; GemToken hardcodes stay untouched) */
+  /*
+   * Gem token channel values for Tailwind utilities only.
+   * They do NOT control gem artwork — GemIllustration.tsx fills and
+   * GemToken.tsx gradients are the source of truth for gem visuals.
+   */
   --gem-ruby: #d32f2f;
+  --gem-ruby-rgb: 211 47 47;
   --gem-sapphire: #1976d2;
+  --gem-sapphire-rgb: 25 118 210;
   --gem-emerald: #388e3c;
+  --gem-emerald-rgb: 56 142 60;
   --gem-diamond: #ffffff;
+  --gem-diamond-rgb: 255 255 255;
   --gem-onyx: #424242;
+  --gem-onyx-rgb: 66 66 66;
   --gem-gold: #ffd700;
+  --gem-gold-rgb: 255 215 0;
   --gem-outline: rgba(30, 18, 10, 0.55);
   --onyx-rim: #8c8794;
+  --onyx-rim-rgb: 140 135 148;
 
-  /* ── Player crest colors (away from gem family) ───────────── */
-  --player-red: #2f8f9d; /* teal  — was gem-like red */
-  --player-blue: #b5651d; /* copper — was gem-like blue */
-  --player-green: #7c5cbf; /* violet — was gem-like green */
-  --player-yellow: #c4a574; /* sand  — was gem-like yellow */
+  /*
+   * Player crest colors — Teal / Copper / Plum / Sand (walnut theme).
+   * Internal seat keys remain red/blue/green/yellow for save compat;
+   * UI labels use PLAYER_CREST_LABELS.
+   */
+  --player-red: #4a7c6f; /* Teal — muted sea-glass, not sapphire */
+  --player-red-rgb: 74 124 111;
+  --player-blue: #b5651d; /* Copper */
+  --player-blue-rgb: 181 101 29;
+  --player-green: #8a5a6a; /* Plum — dusty, velvet-adjacent */
+  --player-green-rgb: 138 90 106;
+  --player-yellow: #c4a574; /* Sand */
+  --player-yellow-rgb: 196 165 116;
 
   /* Legacy aliases kept for gradual migration */
   --color-gem-ruby: var(--gem-ruby);

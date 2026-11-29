@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { PlayerState } from '../../models/Player';
+import { PlayerState, PLAYER_CREST_LABELS, playerDisplayName } from '../../models/Player';
 import {
   Modal,
   ModalContent,
@@ -75,7 +75,7 @@ export function WinnerModal({ winner, players, onExit }: WinnerModalProps) {
             className="text-center text-4xl text-white sm:text-5xl"
             style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
           >
-            <span className="capitalize font-bold text-white">{winner.color}</span> Wins
+            <span className="font-bold text-white">{PLAYER_CREST_LABELS[winner.color]}</span> Wins
           </ModalTitle>
           <ModalDescription className="text-center text-fg-muted">
             {tiedOnPrestige
@@ -85,7 +85,7 @@ export function WinnerModal({ winner, players, onExit }: WinnerModalProps) {
         </ModalHeader>
 
         <div className="space-y-3 py-2">
-          <div className="overflow-x-auto rounded-lg border border-line">
+          <div className="overflow-x-auto rounded-lg border border-line/10">
             <table className="w-full min-w-[280px] text-left text-sm">
               <thead className="bg-white/5 text-xs uppercase tracking-wide text-fg-muted">
                 <tr>
@@ -108,9 +108,8 @@ export function WinnerModal({ winner, players, onExit }: WinnerModalProps) {
                       )}
                     >
                       <td className="px-3 py-2 tabular-nums text-fg-muted">{index + 1}</td>
-                      <td className="px-3 py-2 capitalize text-white">
-                        {player.color}
-                        {player.isAI ? ' AI' : ''}
+                      <td className="px-3 py-2 text-white">
+                        {playerDisplayName(player.color, player.isAI)}
                         {isWinner && (
                           <span className="ml-1.5 text-[10px] font-bold uppercase text-gilt-bright">
                             Winner

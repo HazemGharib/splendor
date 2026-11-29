@@ -31,7 +31,7 @@ export function CardCost({ cost, showDiscount, discount }: CardCostProps) {
             key={color}
             className={cn(
               'flex items-center gap-1 px-1.5 py-1 rounded text-sm font-bold tabular-nums',
-              'bg-raised/95 border border-line shadow-sm',
+              'bg-raised border border-line/20 shadow-sm ring-1 ring-black/40',
               gemColors[color]
             )}
           >

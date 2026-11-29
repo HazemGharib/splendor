@@ -1,7 +1,7 @@
 import { useState, useCallback, type ImgHTMLAttributes } from 'react';
 import { Button } from '../design-system/Button';
 import { useSplendorTitleDebugTap } from '../../hooks/useDebugEasterEgg';
-import { PlayerColor, assignPlayerColors } from '../../models/Player';
+import { PlayerColor, PLAYER_CREST_LABELS, assignPlayerColors } from '../../models/Player';
 import { cn } from '../../utils/cn';
 import { primeAudioFromUserGesture } from '../../audio/splendorSoundtrackPlayer';
 import { trackEvent } from '../../services/analytics/posthogClient';
@@ -23,10 +23,10 @@ const splashFetchPriority = {
 } as ImgHTMLAttributes<HTMLImageElement>;
 
 const colorChoice: { value: PlayerColor; swatch: string }[] = [
-  { value: PlayerColor.RED, swatch: 'bg-player-red ring-player-red' },
-  { value: PlayerColor.BLUE, swatch: 'bg-player-blue ring-player-blue' },
-  { value: PlayerColor.GREEN, swatch: 'bg-player-green ring-player-green' },
-  { value: PlayerColor.YELLOW, swatch: 'bg-player-yellow ring-player-yellow' },
+  { value: PlayerColor.RED, swatch: 'bg-player-red ring-player-red/60' },
+  { value: PlayerColor.BLUE, swatch: 'bg-player-blue ring-player-blue/60' },
+  { value: PlayerColor.GREEN, swatch: 'bg-player-green ring-player-green/60' },
+  { value: PlayerColor.YELLOW, swatch: 'bg-player-yellow ring-player-yellow/60' },
 ];
 
 function SwatchRow({
@@ -42,14 +42,15 @@ function SwatchRow({
         <button
           key={value}
           type="button"
-          aria-label={`${value} token`}
+          aria-label={`${PLAYER_CREST_LABELS[value]} crest`}
+          title={PLAYER_CREST_LABELS[value]}
           aria-pressed={selected === value}
           onClick={() => onPick(value)}
           className={cn(
-            'h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded-full ring-2 ring-offset-1 ring-offset-gray-900/90 transition-transform touch-manipulation',
+            'h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded-full ring-2 ring-offset-1 ring-offset-bg/90 transition-transform touch-manipulation',
             swatch,
             selected === value
-              ? 'ring-white ring-offset-gray-900 scale-105 shadow-md'
+              ? 'ring-gilt-bright ring-offset-bg scale-105 shadow-md'
               : 'ring-transparent opacity-75 hover:opacity-100'
           )}
         />
@@ -130,7 +131,7 @@ export function GameSetup({
 
         <div className="flex-1 flex flex-col items-stretch lg:items-center justify-start lg:justify-center p-3 sm:p-4 lg:p-8 bg-bg pb-safe">
           <div className="w-full max-w-md mx-auto flex flex-col flex-1 lg:flex-none min-h-0">
-            <div className="bg-fg/10 backdrop-blur-2xl p-4 sm:p-5 rounded-xl shadow-2xl border border-line flex flex-col flex-1 lg:flex-none min-h-0">
+            <div className="bg-fg/10 backdrop-blur-2xl p-4 sm:p-5 rounded-xl shadow-2xl border border-line/10 flex flex-col flex-1 lg:flex-none min-h-0">
               <div className="text-center mb-3 sm:mb-4">
                 <h1
                   className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-1 select-none"
@@ -194,7 +195,7 @@ export function GameSetup({
                             'py-2 rounded-lg text-sm font-semibold transition-colors touch-manipulation min-h-[44px]',
                             selectedCount === count
                               ? 'text-white shadow-md shadow-amber-600/40'
-                              : 'text-fg hover:bg-fg/20 border border-line'
+                              : 'text-fg hover:bg-fg/20 border border-line/10'
                           )}
                         >
                           {count}
@@ -211,7 +212,7 @@ export function GameSetup({
                         'w-full py-2 px-3 rounded-lg text-sm font-semibold transition-all touch-manipulation min-h-[44px] flex items-center justify-between gap-2',
                         playAgainstAI
                           ? 'text-white shadow-md shadow-amber-600/40'
-                          : 'text-fg hover:bg-fg/20 border border-line'
+                          : 'text-fg hover:bg-fg/20 border border-line/10'
                       )}
                     >
                       <span className="truncate">{playAgainstAI ? 'vs AI' : 'Pass & play'}</span>

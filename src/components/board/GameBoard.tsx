@@ -28,6 +28,10 @@ const DebugPanel = lazy(() =>
   import('../debug/DebugPanel').then((m) => ({ default: m.DebugPanel }))
 );
 
+function capitalizeGem(color: string): string {
+  return color.charAt(0).toUpperCase() + color.slice(1);
+}
+
 function pendingCardSummary(
   pending: PendingAction | null,
   findCard: (id: string) => { level: number; prestige: number; bonus: string } | undefined
@@ -36,14 +40,14 @@ function pendingCardSummary(
   if (pending.type === 'PURCHASE') {
     const card = findCard(pending.cardId);
     if (!card) return 'Purchase card';
-    return `Buy Level ${card.level} · ${card.bonus}${card.prestige ? ` · ${card.prestige} pts` : ''}${
+    return `Buy Level ${card.level} · ${capitalizeGem(card.bonus)}${card.prestige ? ` · ${card.prestige} pts` : ''}${
       pending.fromReserved ? ' (reserved)' : ''
     }`;
   }
   if (pending.type === 'RESERVE') {
     const card = findCard(pending.cardId);
     if (!card) return 'Reserve card';
-    return `Reserve Level ${card.level} · ${card.bonus}`;
+    return `Reserve Level ${card.level} · ${capitalizeGem(card.bonus)}`;
   }
   if (pending.type === 'RESERVE_DECK') {
     return `Reserve top of Level ${pending.level} deck (face-down)`;

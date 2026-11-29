@@ -6,6 +6,7 @@ import { PendingAction } from '../../models/PendingAction';
 import { RuleEngine } from '../../services/RuleEngine';
 import { GAME_CONSTANTS } from '../../utils/constants';
 import { GemToken } from '../game/Token/GemToken';
+import { GemIllustration, type GemKind } from '../game/Gem/GemIllustration';
 import { Button } from '../design-system/Button';
 import { cn } from '../../utils/cn';
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion';
@@ -55,10 +56,14 @@ function WarningIcon({ className }: { className?: string }) {
   );
 }
 
+function capitalizeGem(color: string): string {
+  return color.charAt(0).toUpperCase() + color.slice(1);
+}
+
 function describeSelection(selected: GemColor[], isTwoSame: boolean): string {
   if (selected.length === 0) return '';
-  if (isTwoSame) return `Take 2 ${selected[0]}`;
-  return `Take ${selected.join(', ')}`;
+  if (isTwoSame) return `Take 2 ${capitalizeGem(selected[0])}`;
+  return `Take ${selected.map(capitalizeGem).join(', ')}`;
 }
 
 export function ActionBar({
@@ -318,7 +323,27 @@ export function ActionBar({
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <div className="min-w-0 flex-1 text-left lg:text-right">
             {summaryText ? (
-              <p className="truncate text-xs text-parch sm:text-sm">{summaryText}</p>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-parch sm:text-sm lg:justify-end">
+                <p className="truncate">{summaryText}</p>
+                {selectedTokens.length > 0 &&
+                  !(
+                    pendingAction?.type === 'PURCHASE' ||
+                    pendingAction?.type === 'RESERVE' ||
+                    pendingAction?.type === 'RESERVE_DECK'
+                  ) &&
+                  selectedTokens.map((color, i) =>
+                    color === GemColor.GOLD ? null : (
+                      <span
+                        key={`${color}-${i}`}
+                        className="inline-flex items-center gap-0.5 rounded bg-raised px-1 py-0.5"
+                        title={capitalizeGem(color)}
+                      >
+                        <GemIllustration kind={color as GemKind} size="xs" />
+                        <span className="text-[10px] font-semibold">{capitalizeGem(color)}</span>
+                      </span>
+                    )
+                  )}
+              </div>
             ) : (
               <p className="truncate text-[11px] text-fg-muted sm:text-xs">
                 {requiredDifferent < 3 && requiredDifferent > 0

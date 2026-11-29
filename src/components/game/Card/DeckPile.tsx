@@ -169,7 +169,7 @@ export function MiniDeckPile({
         <MiniCardBackArt level={level} />
       </div>
       <span
-        className="absolute -bottom-1 -right-1 min-w-[1.35rem] rounded-full border border-line-strong bg-bg px-1 py-0.5 text-center text-[10px] font-bold tabular-nums text-fg shadow-sm"
+        className="absolute -bottom-1 -right-1 min-w-[1.35rem] rounded-full border border-line-strong/35 bg-bg px-1 py-0.5 text-center text-[10px] font-bold tabular-nums text-fg shadow-sm"
         aria-label={`${count} in deck`}
       >
         {count}

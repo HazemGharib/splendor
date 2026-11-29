@@ -47,7 +47,7 @@ export function NobleMarket({ nobles, disabled }: NobleMarketProps) {
   return (
     <section
       className={cn(
-        'rounded-xl border border-line-strong bg-velvet/40 px-2 py-1.5 sm:px-3',
+        'rounded-xl border border-line-strong/35 bg-velvet/40 px-2 py-1.5 sm:px-3',
         expanded && 'pb-2'
       )}
       aria-label="Nobles"

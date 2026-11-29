@@ -36,7 +36,7 @@ export function NobleVisitAnnouncement() {
           </p>
           <p className="text-white text-lg sm:text-xl font-bold drop-shadow-lg">{who}</p>
         </div>
-        <div className="shadow-2xl shadow-purple-900/70 rounded-xl ring-2 ring-gilt-bright/40 ring-offset-4 ring-offset-transparent">
+        <div className="shadow-2xl shadow-velvet/70 rounded-xl ring-2 ring-gilt-bright/40 ring-offset-4 ring-offset-transparent">
           <NobleTile noble={noble} />
         </div>
       </div>

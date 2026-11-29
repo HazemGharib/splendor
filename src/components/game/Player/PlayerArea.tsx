@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PlayerState, PlayerColor } from '../../../models/Player';
+import { PlayerState, PlayerColor, playerDisplayName } from '../../../models/Player';
 import { PlayerTokens } from './PlayerTokens';
 import { PlayerCards } from './PlayerCards';
 import { PlayerScore } from './PlayerScore';
@@ -151,7 +151,7 @@ export function PlayerArea({
         <Collapsible
           expanded={expanded}
           onExpandedChange={setExpanded}
-          label={`${player.color} player details`}
+          label={`${playerDisplayName(player.color, player.isAI)} details`}
         >
           <CollapsibleHeader className="items-start">
             <div className="min-w-0">
@@ -167,8 +167,8 @@ export function PlayerArea({
                   aria-hidden
                   title="Player crest"
                 />
-                <h3 className="truncate text-sm font-bold capitalize text-fg drop-shadow-lg sm:text-lg">
-                  {player.color} {player.isAI ? 'AI' : 'Player'}
+                <h3 className="truncate text-sm font-bold text-fg drop-shadow-lg sm:text-lg">
+                  {playerDisplayName(player.color, player.isAI)}
                 </h3>
                 {player.isAI && (
                   <span className="rounded bg-velvet px-1.5 py-0.5 text-[10px] font-semibold text-parch shadow-md ring-1 ring-gilt/40 sm:px-2 sm:text-xs">

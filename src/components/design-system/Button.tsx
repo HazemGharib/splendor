@@ -18,11 +18,11 @@ const buttonVariants = cva(
           'border border-success/60 bg-transparent text-fg hover:bg-success/15 active:bg-success/25',
         accentGhost: 'text-fg hover:bg-success/15 active:bg-success/25',
         default:
-          'bg-gradient-to-b from-surface-2 to-raised text-fg shadow-md shadow-black/40 border border-line hover:border-line-strong active:brightness-95',
+          'bg-gradient-to-b from-surface-2 to-raised text-fg shadow-md shadow-black/40 border border-line/10 hover:border-line-strong/35 active:brightness-95',
         secondary:
-          'border border-line bg-fg/[0.06] text-fg hover:bg-fg/[0.12] active:bg-fg/[0.16]',
+          'border border-line/10 bg-fg/[0.06] text-fg hover:bg-fg/[0.12] active:bg-fg/[0.16]',
         outline:
-          'border border-line bg-transparent text-fg hover:bg-fg/[0.08] active:bg-fg/[0.12]',
+          'border border-line/10 bg-transparent text-fg hover:bg-fg/[0.08] active:bg-fg/[0.12]',
         ghost: 'text-fg-muted hover:bg-fg/[0.08] hover:text-fg active:bg-fg/[0.12]',
         destructive:
           'bg-gradient-to-b from-danger to-danger/80 text-fg shadow-md shadow-black/40 hover:brightness-110 active:brightness-95',

@@ -1,5 +1,5 @@
 import { GemColor } from '../../models/Card';
-import { PlayerState } from '../../models/Player';
+import { PlayerState, PLAYER_CREST_LABELS, playerDisplayName } from '../../models/Player';
 import { PendingAction } from '../../models/PendingAction';
 import { GAME_CONSTANTS } from '../../utils/constants';
 import { GemIllustration, type GemKind } from '../game/Gem/GemIllustration';
@@ -320,7 +320,7 @@ function ExpandedDetails({
   | 'animatingCardType'
 >) {
   return (
-    <div className="space-y-2 border-t border-line pt-2.5 sm:space-y-3 sm:pt-3">
+    <div className="space-y-2 border-t border-line/10 pt-2.5 sm:space-y-3 sm:pt-3">
       <PlayerDetails
         player={currentPlayer}
         isCurrentPlayer
@@ -375,8 +375,8 @@ export function TurnIndicator({
                   )}
                   aria-hidden
                 />
-                <p className="truncate text-sm font-bold capitalize text-white">
-                  {currentPlayer.color}
+                <p className="truncate text-sm font-bold text-white">
+                  {PLAYER_CREST_LABELS[currentPlayer.color]}
                   <span className="font-normal text-fg-muted">
                     {currentPlayer.isAI ? ' · AI' : ' · You'}
                   </span>
@@ -423,7 +423,7 @@ export function TurnIndicator({
     <Collapsible
       key={currentPlayer.id}
       defaultExpanded={false}
-      label={`${currentPlayer.color} player details`}
+      label={`${playerDisplayName(currentPlayer.color, currentPlayer.isAI)} details`}
     >
       <div className={cn('glass-panel flex flex-col gap-2 rounded-xl p-3 sm:p-4', className)}>
         <CollapsibleHeader className="-mx-1.5 -my-1 flex-col items-stretch gap-3 rounded-lg px-1.5 py-1 transition-colors hover:bg-white/[0.04] active:bg-white/[0.07] lg:flex-row lg:items-center lg:justify-between">
@@ -432,8 +432,8 @@ export function TurnIndicator({
               <div className={cn('h-6 w-6 rounded-full sm:h-8 sm:w-8', playerColorClass[currentPlayer.color])} />
               <div>
                 <p className="text-xs text-fg-muted sm:text-sm">Current Turn</p>
-                <p className="text-base font-bold capitalize text-white sm:text-xl">
-                  {currentPlayer.color} {currentPlayer.isAI ? '(AI)' : 'Player'}
+                <p className="text-base font-bold text-white sm:text-xl">
+                  {playerDisplayName(currentPlayer.color, currentPlayer.isAI)}
                 </p>
               </div>
               {lastRound && <LastRoundBadge />}

@@ -193,7 +193,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
             className={cn(
               'pr-10 text-2xl font-bold text-white transition-all duration-700',
               cardGlowActive && 'text-emerald-200 drop-shadow-[0_0_10px_rgba(16,185,129,0.45)]',
-              nobleGlowActive && 'text-violet-200 drop-shadow-[0_0_10px_rgba(139,92,246,0.45)]'
+              nobleGlowActive && 'text-gilt-bright drop-shadow-[0_0_10px_rgba(232,198,106,0.45)]'
             )}
           >
             How to Play{' '}
@@ -201,7 +201,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
               className={cn(
                 'inline-block select-none bg-gradient-to-r from-gilt-bright to-orange-400 bg-clip-text text-3xl font-bold text-transparent transition-all duration-700 sm:text-4xl lg:text-5xl',
                 cardGlowActive && 'from-emerald-200 via-green-300 to-emerald-400',
-                nobleGlowActive && 'from-violet-200 via-purple-300 to-violet-400'
+                nobleGlowActive && 'from-gilt-bright via-gilt to-parch'
               )}
               style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
             >
@@ -343,7 +343,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
                 className={cn(
                   'transition-all duration-500',
                   nobleGlowActive &&
-                    'ring-2 ring-violet-400 shadow-[0_0_22px_rgba(139,92,246,0.45)]'
+                    'ring-2 ring-gilt-bright shadow-[0_0_22px_rgba(232,198,106,0.45)]'
                 )}
               >
                 <NobleTile noble={exampleNoble} />

@@ -83,7 +83,7 @@ function DebugDevelopmentCardsGrouped({
         }
         return (
           <div key={level}>
-            <div className="text-xs font-semibold text-fg-muted mb-2 border-b border-line pb-1">
+            <div className="text-xs font-semibold text-fg-muted mb-2 border-b border-line/10 pb-1">
               Level {level}
             </div>
             <div className="space-y-2">
@@ -332,7 +332,7 @@ export function DebugPanel() {
         onClick={handleBackdropPointerDown}
       />
       <div
-        className="debug-panel-enter fixed bottom-4 left-4 z-50 flex max-h-[min(78vh,720px)] min-w-0 min-h-[min(78vh,720px)] flex-col overflow-hidden rounded-2xl border border-line-strong bg-gradient-to-br from-violet-950/45 via-purple-950/35 to-indigo-950/45 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl ring-1 ring-fg/10"
+        className="debug-panel-enter fixed bottom-4 left-4 z-50 flex max-h-[min(78vh,720px)] min-w-0 min-h-[min(78vh,720px)] flex-col overflow-hidden rounded-2xl border border-line-strong/35 bg-gradient-to-br from-violet-950/45 via-purple-950/35 to-indigo-950/45 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl ring-1 ring-fg/10"
         style={{ width: DEBUG_PANEL_MAX_WIDTH }}
         role="dialog"
         aria-label="Debug panel"
@@ -440,7 +440,7 @@ export function DebugPanel() {
             ) : (
               <div className="mt-2 max-h-44 overflow-y-auto rounded border border-emerald-500/20 bg-black/20 p-1">
                 {countriesSorted.map(({ country, regions, totalUsers }) => (
-                  <details key={country} className="group rounded border border-line mb-1 last:mb-0">
+                  <details key={country} className="group rounded border border-line/10 mb-1 last:mb-0">
                     <summary className="flex items-center justify-between cursor-pointer list-none px-2 py-1.5 text-[11px] hover:bg-fg/5 transition-colors">
                       <div className="flex items-center min-w-0 pr-2">
                         <span className="text-fg-muted mr-1.5 group-open:hidden">▶</span>
@@ -457,7 +457,7 @@ export function DebugPanel() {
                     <div className="px-2 pb-1 text-[10px] text-fg-muted group-open:hidden">
                       Click to expand
                     </div>
-                    <div className="border-t border-line">
+                    <div className="border-t border-line/10">
                       {regions.map((regionBlock) => (
                         <details
                           key={`${country}-${regionBlock.region}`}
@@ -536,7 +536,7 @@ export function DebugPanel() {
         {selectedTab === 'cards' && (
           <div className="space-y-3">
             <div
-              className="flex gap-2 p-1 rounded-xl bg-black/25 border border-line"
+              className="flex gap-2 p-1 rounded-xl bg-black/25 border border-line/10"
               role="tablist"
               aria-label="Card debug views"
             >

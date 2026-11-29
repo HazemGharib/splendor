@@ -1,43 +1,31 @@
 import { NobleRequirements as NobleRequirementsType } from '../../../models/Noble';
+import { GemIllustration, type GemKind } from '../Gem/GemIllustration';
+import { cn } from '../../../utils/cn';
 
 interface NobleRequirementsProps {
   requirements: NobleRequirementsType;
 }
 
-const gemColorsBackground: Record<string, string> = {
-  emerald: 'bg-gem-emerald',
-  diamond: 'bg-gem-diamond',
-  sapphire: 'bg-gem-sapphire',
-  onyx: 'bg-gem-onyx',
-  ruby: 'bg-gem-ruby',
-};
-const gemColorsRing: Record<string, string> = {
-  emerald: 'ring-gem-emerald',
-  diamond: 'ring-gem-diamond',
-  sapphire: 'ring-gem-sapphire',
-  onyx: 'ring-gem-onyx',
-  ruby: 'ring-gem-ruby',
-};
-
 export function NobleRequirements({ requirements }: NobleRequirementsProps) {
   return (
-    <div className="flex flex-row gap-1 text-xs">
+    <div className="flex flex-row flex-wrap gap-1 text-xs">
       {Object.entries(requirements).map(([color, amount]) => {
         if (!amount) return null;
-        
+
         return (
           <div
             key={color}
-            className={cn(`flex items-center justify-between mx-1 px-2 py-1 h-8 rounded ${gemColorsRing[color]} ring-offset-raised ring-2 ring-offset-1`, gemColorsBackground[color])}
+            className={cn(
+              'flex items-center gap-1 rounded-md border border-parch/25 bg-black/30 px-1.5 py-0.5',
+              'min-h-7'
+            )}
+            title={`${amount} ${color} bonus${amount === 1 ? '' : 'es'}`}
           >
-            <span className="text-ink font-bold tabular-nums">{amount}</span>
+            <span className="font-bold tabular-nums text-parch">{amount}</span>
+            <GemIllustration kind={color as GemKind} size="xs" />
           </div>
         );
       })}
     </div>
   );
-}
-
-function cn(...classes: string[]) {
-  return classes.filter(Boolean).join(' ');
 }

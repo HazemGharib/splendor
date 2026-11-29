@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { DevelopmentCard } from '../../../models/Card';
 import { DevelopmentCardComponent } from './DevelopmentCard';
 import { MiniDeckPile } from './DeckPile';
 import { LevelRowLabel } from './LevelBadge';
+import { CardActionSheet } from './CardActionSheet';
 import { RuleEngine } from '../../../services/RuleEngine';
 import { TokenSupply } from '../../../models/GameState';
 import { GAME_CONSTANTS } from '../../../utils/constants';
@@ -15,6 +16,7 @@ import {
 } from '../../ui/Collapsible';
 import type { CardAnimationType } from '../../../hooks/useCardActionAnimation';
 import {
+  MOBILE_MARKET_ROW_CLASS,
   MOBILE_MARKET_SCALE_CLASS,
   MOBILE_MARKET_SLOT_CLASS,
 } from '../../../utils/marketTileMobileClasses';
@@ -59,10 +61,28 @@ export function CardGrid({
   animatingCardType,
 }: CardGridProps) {
   const [expanded, setExpanded] = useState(true);
+  const [menuCardId, setMenuCardId] = useState<string | null>(null);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   const reservedSlotsFull =
     reservedCardCount >= GAME_CONSTANTS.PLAYER.MAX_RESERVED_CARDS;
   const canReserveBlind = Boolean(onReserveBlind) && !reservedSlotsFull && !disabled;
+
+  const menuCard = menuCardId ? cards.find((c) => c.id === menuCardId) : undefined;
+
+  const closeMenu = useCallback(() => {
+    setMenuCardId(null);
+    setMenuAnchor(null);
+  }, []);
+
+  const openMenu = useCallback(
+    (cardId: string, el: HTMLElement | null) => {
+      if (disabled) return;
+      setMenuCardId(cardId);
+      setMenuAnchor(el);
+    },
+    [disabled]
+  );
 
   return (
     <div>
@@ -99,35 +119,17 @@ export function CardGrid({
           </div>
         </CollapsibleHeader>
 
-        {/* Bleed the md–lg scroll row into the panel padding at the animated
-            wrapper level — the wrapper is overflow-hidden and would clip a
-            negative margin applied any deeper. */}
         <CollapsibleContent className="md:-mx-4 xl:mx-0">
-          {/* Header-to-cards spacing lives inside the animated container so it
-              collapses along with the row (no stray gap when collapsed).
-              md–lg: horizontal scroll row. xl+: fixed 4-column grid (four
-              w-44 cards only fit beside the sidebar from ~1280px up). */}
-          <div className="w-full min-w-0 pt-1 sm:pt-2 max-md:grid max-md:grid-cols-2 max-md:grid-rows-2 max-md:gap-2 max-md:pb-1 md:flex md:flex-row md:gap-2 md:overflow-x-auto md:pb-2 md:px-4 xl:grid xl:grid-cols-4 xl:grid-rows-1 xl:overflow-visible xl:gap-2 xl:pb-0 xl:px-0">
+          <div className={MOBILE_MARKET_ROW_CLASS}>
             {cards.map((card) => {
               const canAfford =
                 playerTokens && playerBonuses
                   ? RuleEngine.canAffordCard(card.cost, playerTokens, playerBonuses)
                   : true;
 
-              const canReserve = Boolean(onReserve) && !reservedSlotsFull;
               const isAnimating = animatingCardId === card.id;
               const isNew = !isAnimating;
-
-              // Purchase when affordable; reserve via card tap when not (Reserve
-              // button removed from card face — confirm in ActionBar).
-              let handleClick: (() => void) | undefined;
-              if (!disabled && !isAnimating) {
-                if (canAfford && onCardClick) {
-                  handleClick = () => onCardClick(card.id);
-                } else if (!canAfford && canReserve && onReserve) {
-                  handleClick = () => onReserve(card.id);
-                }
-              }
+              const isMenuOpen = menuCardId === card.id;
 
               return (
                 <div
@@ -138,9 +140,13 @@ export function CardGrid({
                     <DevelopmentCardComponent
                       card={card}
                       affordable={canAfford}
-                      onClick={handleClick}
+                      onOpenMenu={
+                        !disabled && !isAnimating && playerTokens && playerBonuses
+                          ? (el) => openMenu(card.id, el)
+                          : undefined
+                      }
                       disabled={disabled || isAnimating}
-                      selected={selectedCardId === card.id}
+                      selected={selectedCardId === card.id || isMenuOpen}
                       selectedAction={
                         selectedCardId === card.id &&
                         (pendingActionType === 'PURCHASE' || pendingActionType === 'RESERVE')
@@ -161,7 +167,7 @@ export function CardGrid({
                 className={cn(MOBILE_MARKET_SLOT_CLASS, 'lg:min-h-[15rem] xl:min-h-0')}
               >
                 <div className={MOBILE_MARKET_SCALE_CLASS}>
-                  <div className="flex h-60 w-44 flex-shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line bg-fg/[0.02]">
+                  <div className="flex h-60 w-44 flex-shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line/10 bg-fg/[0.02]">
                     <svg
                       className="h-10 w-10 text-fg/10"
                       viewBox="0 0 24 24"
@@ -182,6 +188,37 @@ export function CardGrid({
           </div>
         </CollapsibleContent>
       </Collapsible>
+
+      {menuCard && playerTokens && playerBonuses && (
+        <CardActionSheet
+          card={menuCard}
+          open
+          onClose={closeMenu}
+          anchorEl={menuAnchor}
+          canAfford={RuleEngine.canAffordCard(
+            menuCard.cost,
+            playerTokens,
+            playerBonuses
+          )}
+          shortfall={RuleEngine.getAffordabilityShortfall(
+            menuCard.cost,
+            playerTokens,
+            playerBonuses
+          )}
+          canReserve={Boolean(onReserve) && !reservedSlotsFull && !disabled}
+          reserveDisabledReason={
+            reservedSlotsFull
+              ? '3 cards already reserved'
+              : !onReserve
+                ? 'Reserve unavailable'
+                : disabled
+                  ? 'Actions locked'
+                  : undefined
+          }
+          onBuy={() => onCardClick?.(menuCard.id)}
+          onReserve={() => onReserve?.(menuCard.id)}
+        />
+      )}
     </div>
   );
 }

@@ -12,6 +12,8 @@ import type { CardAnimationType } from '../../../hooks/useCardActionAnimation';
 interface DevelopmentCardProps {
   card: DevelopmentCard;
   onClick?: () => void;
+  /** Opens Buy/Reserve menu; preferred over bare onClick for market cards. */
+  onOpenMenu?: (anchor: HTMLElement) => void;
   disabled?: boolean;
   affordable?: boolean;
   /** Pending selection awaiting End Turn. */
@@ -36,6 +38,7 @@ const animationClasses: Record<CardAnimationType, string> = {
 export function DevelopmentCardComponent({
   card,
   onClick,
+  onOpenMenu,
   disabled,
   affordable = true,
   selected = false,
@@ -45,8 +48,13 @@ export function DevelopmentCardComponent({
   isNew = false,
 }: DevelopmentCardProps) {
   const backgroundUrl = getCardBackground(card.level, card.bonus);
-  const isInteractive = Boolean(onClick && !disabled && !isAnimating);
+  const isInteractive = Boolean((onOpenMenu || onClick) && !disabled && !isAnimating);
   const showAffordableHint = isInteractive && affordable && !selected;
+
+  const activate = (el: HTMLElement) => {
+    if (onOpenMenu) onOpenMenu(el);
+    else onClick?.();
+  };
 
   return (
     <div
@@ -60,20 +68,25 @@ export function DevelopmentCardComponent({
         isInteractive && levelHoverGlow[card.level],
         showAffordableHint && 'card-affordable shadow-affordable',
         selected && 'ring-2 ring-gilt-bright shadow-lg shadow-gilt/30 scale-[1.02]',
-        !affordable && onClick === undefined && !disabled && 'opacity-75 saturate-[0.85]',
+        !affordable && !isInteractive && !disabled && 'opacity-75 saturate-[0.85]',
         disabled && !selected && 'opacity-50 cursor-not-allowed',
-        !onClick && !disabled && !selected && 'opacity-90',
+        !isInteractive && !disabled && !selected && 'opacity-90',
         isNew && !isAnimating && 'card-enter',
         isAnimating && animationType && animationClasses[animationType]
       )}
-      onClick={isInteractive ? onClick : undefined}
+      onClick={
+        isInteractive
+          ? (e) => {
+              activate(e.currentTarget);
+            }
+          : undefined
+      }
       role={isInteractive ? 'button' : undefined}
       tabIndex={isInteractive ? 0 : undefined}
+      aria-haspopup={onOpenMenu ? 'dialog' : undefined}
       aria-label={
         isInteractive
-          ? affordable
-            ? `Purchase level ${card.level} card, ${card.prestige} prestige, ${card.bonus} bonus`
-            : `Reserve level ${card.level} card, ${card.prestige} prestige, ${card.bonus} bonus`
+          ? `Level ${card.level} card, ${card.prestige} prestige, ${card.bonus} bonus — open Buy or Reserve`
           : !affordable
             ? `Level ${card.level} card — cannot afford`
             : undefined
@@ -83,7 +96,7 @@ export function DevelopmentCardComponent({
           ? (e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                onClick?.();
+                activate(e.currentTarget);
               }
             }
           : undefined
@@ -98,7 +111,6 @@ export function DevelopmentCardComponent({
         decoding="async"
       />
 
-      {/* Soft gilt sheen for affordable cards — no neon */}
       {showAffordableHint && (
         <div
           className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-br from-gilt-bright/15 via-transparent to-gilt/10"
@@ -123,7 +135,7 @@ export function DevelopmentCardComponent({
             <CardCost cost={card.cost} />
           </div>
 
-          {selected && (
+          {selected && selectedAction && (
             <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-gilt-bright">
               {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}
             </p>

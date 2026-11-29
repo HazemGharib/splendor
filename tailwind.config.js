@@ -1,3 +1,6 @@
+/** Channel helper — enables Tailwind opacity modifiers on CSS vars. */
+const withAlpha = (cssVar) => `rgb(var(${cssVar}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -8,69 +11,70 @@ export default {
     extend: {
       colors: {
         bg: {
-          DEFAULT: 'var(--bg)',
-          deep: 'var(--bg-deep)',
+          DEFAULT: withAlpha('--bg-rgb'),
+          deep: withAlpha('--bg-deep-rgb'),
         },
-        raised: 'var(--raised)',
+        raised: withAlpha('--raised-rgb'),
         surface: {
-          DEFAULT: 'var(--surface)',
-          2: 'var(--surface-2)',
+          DEFAULT: withAlpha('--surface-rgb'),
+          2: withAlpha('--surface-2-rgb'),
         },
         velvet: {
-          DEFAULT: 'var(--velvet)',
-          deep: 'var(--velvet-deep)',
+          DEFAULT: withAlpha('--velvet-rgb'),
+          deep: withAlpha('--velvet-deep-rgb'),
         },
         parch: {
-          DEFAULT: 'var(--parch)',
-          2: 'var(--parch-2)',
+          DEFAULT: withAlpha('--parch-rgb'),
+          2: withAlpha('--parch-2-rgb'),
         },
         ink: {
-          DEFAULT: 'var(--ink)',
-          muted: 'var(--ink-muted)',
+          DEFAULT: withAlpha('--ink-rgb'),
+          muted: withAlpha('--ink-muted-rgb'),
         },
         fg: {
-          DEFAULT: 'var(--text)',
-          muted: 'var(--text-muted)',
+          DEFAULT: withAlpha('--text-rgb'),
+          muted: withAlpha('--text-muted-rgb'),
         },
         gilt: {
-          DEFAULT: 'var(--gilt)',
-          bright: 'var(--gilt-bright)',
-          dim: 'var(--gilt-dim)',
+          DEFAULT: withAlpha('--gilt-rgb'),
+          bright: withAlpha('--gilt-bright-rgb'),
+          dim: withAlpha('--gilt-dim-rgb'),
         },
-        accent: 'var(--accent)',
-        danger: 'var(--danger)',
-        success: 'var(--success)',
-        warning: 'var(--warning)',
-        hint: 'var(--hint)',
+        accent: withAlpha('--accent-rgb'),
+        danger: withAlpha('--danger-rgb'),
+        success: withAlpha('--success-rgb'),
+        warning: withAlpha('--warning-rgb'),
+        hint: withAlpha('--hint-rgb'),
         line: {
-          DEFAULT: 'var(--border)',
-          strong: 'var(--border-strong)',
+          // Default line is parchment at ~10% — use /10 explicitly in classes
+          DEFAULT: withAlpha('--border-rgb'),
+          strong: withAlpha('--border-strong-rgb'),
         },
         bronze: {
-          DEFAULT: 'var(--bronze)',
-          deep: 'var(--bronze-deep)',
+          DEFAULT: withAlpha('--bronze-rgb'),
+          deep: withAlpha('--bronze-deep-rgb'),
         },
         silver: {
-          DEFAULT: 'var(--silver)',
-          deep: 'var(--silver-deep)',
+          DEFAULT: withAlpha('--silver-rgb'),
+          deep: withAlpha('--silver-deep-rgb'),
         },
         goldm: {
-          DEFAULT: 'var(--goldm)',
-          deep: 'var(--goldm-deep)',
+          DEFAULT: withAlpha('--goldm-rgb'),
+          deep: withAlpha('--goldm-deep-rgb'),
         },
         gem: {
-          ruby: 'var(--gem-ruby)',
-          sapphire: 'var(--gem-sapphire)',
-          emerald: 'var(--gem-emerald)',
-          diamond: 'var(--gem-diamond)',
-          onyx: 'var(--gem-onyx)',
-          gold: 'var(--gem-gold)',
+          ruby: withAlpha('--gem-ruby-rgb'),
+          sapphire: withAlpha('--gem-sapphire-rgb'),
+          emerald: withAlpha('--gem-emerald-rgb'),
+          diamond: withAlpha('--gem-diamond-rgb'),
+          onyx: withAlpha('--gem-onyx-rgb'),
+          gold: withAlpha('--gem-gold-rgb'),
         },
         player: {
-          red: 'var(--player-red)',
-          blue: 'var(--player-blue)',
-          green: 'var(--player-green)',
-          yellow: 'var(--player-yellow)',
+          red: withAlpha('--player-red-rgb'),
+          blue: withAlpha('--player-blue-rgb'),
+          green: withAlpha('--player-green-rgb'),
+          yellow: withAlpha('--player-yellow-rgb'),
         },
       },
       fontFamily: {

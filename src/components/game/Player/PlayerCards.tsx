@@ -42,7 +42,7 @@ export function PlayerCards({ cards }: PlayerCardsProps) {
                 return (
                   <div
                     key={card.id}
-                    className="absolute rounded border-2 border-line overflow-hidden shadow-lg"
+                    className="absolute rounded border-2 border-line/10 overflow-hidden shadow-lg"
                     style={{
                       width: '48px',
                       height: '64px',
@@ -66,7 +66,7 @@ export function PlayerCards({ cards }: PlayerCardsProps) {
                 );
               })}
             </div>
-            <div className="rounded-full border border-line bg-white/10 px-2 py-0.5 text-xs font-semibold text-white">
+            <div className="rounded-full border border-line/10 bg-white/10 px-2 py-0.5 text-xs font-semibold text-white">
               {colorCards.length}{hasMore && '+'}
             </div>
           </div>
