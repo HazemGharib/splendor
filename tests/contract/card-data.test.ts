@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { DataLoader } from '../../../src/services/DataLoader';
-import cardsLevel1 from '../../../src/assets/data/cards-level1.json';
-import cardsLevel2 from '../../../src/assets/data/cards-level2.json';
-import cardsLevel3 from '../../../src/assets/data/cards-level3.json';
+import { DataLoader } from '../../src/services/DataLoader';
+import cardsLevel1 from '../../src/assets/data/cards-level1.json';
+import cardsLevel2 from '../../src/assets/data/cards-level2.json';
+import cardsLevel3 from '../../src/assets/data/cards-level3.json';
 
 describe('Card Data Schema Contract', () => {
   describe('Level 1 Cards', () => {

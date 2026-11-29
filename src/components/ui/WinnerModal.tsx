@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { PlayerState } from '../../models/Player';
+import { PlayerState, PLAYER_CREST_LABELS, playerDisplayName } from '../../models/Player';
 import {
   Modal,
   ModalContent,
@@ -75,9 +75,9 @@ export function WinnerModal({ winner, players, onExit }: WinnerModalProps) {
             className="text-center text-4xl text-white sm:text-5xl"
             style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
           >
-            <span className="capitalize font-bold text-white">{winner.color}</span> Wins
+            <span className="font-bold text-white">{PLAYER_CREST_LABELS[winner.color]}</span> Wins
           </ModalTitle>
-          <ModalDescription className="text-center text-gray-300">
+          <ModalDescription className="text-center text-fg-muted">
             {tiedOnPrestige
               ? 'Tie on prestige — fewest development cards wins'
               : 'Highest prestige after the final round'}
@@ -85,9 +85,9 @@ export function WinnerModal({ winner, players, onExit }: WinnerModalProps) {
         </ModalHeader>
 
         <div className="space-y-3 py-2">
-          <div className="overflow-x-auto rounded-lg border border-white/10">
+          <div className="overflow-x-auto rounded-lg border border-line/10">
             <table className="w-full min-w-[280px] text-left text-sm">
-              <thead className="bg-white/5 text-xs uppercase tracking-wide text-gray-400">
+              <thead className="bg-white/5 text-xs uppercase tracking-wide text-fg-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">#</th>
                   <th className="px-3 py-2 font-medium">Player</th>
@@ -104,24 +104,23 @@ export function WinnerModal({ winner, players, onExit }: WinnerModalProps) {
                       key={player.id}
                       className={cn(
                         'border-t border-white/5',
-                        isWinner && 'bg-amber-500/15'
+                        isWinner && 'bg-gilt/15'
                       )}
                     >
-                      <td className="px-3 py-2 tabular-nums text-gray-400">{index + 1}</td>
-                      <td className="px-3 py-2 capitalize text-white">
-                        {player.color}
-                        {player.isAI ? ' AI' : ''}
+                      <td className="px-3 py-2 tabular-nums text-fg-muted">{index + 1}</td>
+                      <td className="px-3 py-2 text-white">
+                        {playerDisplayName(player.color, player.isAI)}
                         {isWinner && (
-                          <span className="ml-1.5 text-[10px] font-bold uppercase text-amber-300">
+                          <span className="ml-1.5 text-[10px] font-bold uppercase text-gilt-bright">
                             Winner
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2 tabular-nums text-amber-100">{player.prestige}</td>
-                      <td className="px-3 py-2 tabular-nums text-gray-200">
+                      <td className="px-3 py-2 tabular-nums text-parch">{player.prestige}</td>
+                      <td className="px-3 py-2 tabular-nums text-fg">
                         {player.cards.length}
                       </td>
-                      <td className="px-3 py-2 tabular-nums text-gray-200">
+                      <td className="px-3 py-2 tabular-nums text-fg">
                         {player.nobles.length}
                       </td>
                     </tr>

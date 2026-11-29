@@ -17,7 +17,7 @@ export function TokenPile({ color, count, onTake, disabled }: TokenPileProps) {
         onClick={onTake ? () => onTake(color) : undefined}
         disabled={disabled}
       />
-      <span className="text-xs text-gray-300 capitalize font-medium tracking-wide">{color}</span>
+      <span className="text-xs text-fg-muted capitalize font-medium tracking-wide">{color}</span>
     </div>
   );
 }

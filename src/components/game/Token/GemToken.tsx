@@ -1,6 +1,7 @@
 import { GemColor } from '../../../models/Card';
 import { cn } from '../../../utils/cn';
 import { useColorblindMode } from '../../../hooks/useColorblindMode';
+import { GemIllustration, type GemKind } from '../Gem/GemIllustration';
 
 interface GemTokenProps {
   color: GemColor;
@@ -12,19 +13,30 @@ interface GemTokenProps {
   isCollecting?: boolean;
 }
 
+/** Rim / face gradients — original GemToken colors (unchanged). */
 const colorClasses: Record<GemColor, string> = {
-  [GemColor.EMERALD]: 'bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 border-emerald-500',
-  [GemColor.DIAMOND]: 'bg-gradient-to-br from-gray-100 via-gray-300 to-gray-500 border-gray-400',
-  [GemColor.SAPPHIRE]: 'bg-gradient-to-br from-blue-400 via-blue-600 to-blue-800 border-blue-500',
+  [GemColor.EMERALD]:
+    'bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 border-emerald-500',
+  [GemColor.DIAMOND]:
+    'bg-gradient-to-br from-gray-100 via-gray-300 to-gray-500 border-gray-400',
+  [GemColor.SAPPHIRE]:
+    'bg-gradient-to-br from-blue-400 via-blue-600 to-blue-800 border-blue-500',
   [GemColor.ONYX]: 'bg-gradient-to-br from-gray-600 via-gray-800 to-black border-gray-700',
   [GemColor.RUBY]: 'bg-gradient-to-br from-red-400 via-red-600 to-red-800 border-red-500',
-  [GemColor.GOLD]: 'bg-gradient-to-br from-yellow-300 via-yellow-500 to-yellow-700 border-yellow-500',
+  [GemColor.GOLD]:
+    'bg-gradient-to-br from-yellow-300 via-yellow-500 to-yellow-700 border-yellow-500',
 };
 
 const sizeClasses = {
-  sm: 'w-8 h-8 text-xs',
-  md: 'w-12 h-12 text-sm',
-  lg: 'w-16 h-16 text-base',
+  sm: 'w-10 h-10',
+  md: 'w-12 h-12',
+  lg: 'w-16 h-16',
+};
+
+const gemArtSize = {
+  sm: 'xs' as const,
+  md: 'sm' as const,
+  lg: 'md' as const,
 };
 
 const gemNames: Record<GemColor, string> = {
@@ -45,6 +57,41 @@ const gemLabels: Record<GemColor, string> = {
   [GemColor.GOLD]: 'G',
 };
 
+const NOTCH_COUNT = 8;
+
+/** Evenly spaced white rim notches — wide rectangular casino-chip edge spots. */
+function ChipNotches() {
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      viewBox="0 0 100 100"
+      aria-hidden
+    >
+      {Array.from({ length: NOTCH_COUNT }, (_, i) => {
+        const angle = (i / NOTCH_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const r = 43.5;
+        const x = 50 + r * Math.cos(angle);
+        const y = 50 + r * Math.sin(angle);
+        const rot = (i / NOTCH_COUNT) * 360;
+        // ~12% of circumference ≈ 7.5 units at r=43.5; use slightly wider blocks
+        return (
+          <rect
+            key={i}
+            x={x - 6.5}
+            y={y - 1.8}
+            width={13}
+            height={3.6}
+            rx={1.1}
+            fill="white"
+            opacity={0.97}
+            transform={`rotate(${rot} ${x} ${y})`}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
 export function GemToken({
   color,
   count,
@@ -56,56 +103,88 @@ export function GemToken({
 }: GemTokenProps) {
   const { enabled: colorblindMode } = useColorblindMode();
   const isInteractive = Boolean(onClick && !disabled && count !== 0 && !isCollecting);
+  const isGold = color === GemColor.GOLD;
 
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center gap-0.5 overflow-visible">
       <button
+        type="button"
         onClick={onClick}
         disabled={disabled || count === 0 || isCollecting}
         className={cn(
-          'gem-token-btn rounded-full border-[3px] flex items-center justify-center font-bold relative',
+          'gem-token-btn relative flex items-center justify-center rounded-full border-[3px]',
           'transition-[transform,box-shadow] duration-200 ease-out touch-manipulation',
           colorClasses[color],
           sizeClasses[size],
-          isInteractive && 'hover:scale-110 hover:-translate-y-0.5 cursor-pointer active:scale-95 active:translate-y-0',
-          selected && !isCollecting && 'ring-[3px] ring-yellow-300 ring-offset-2 ring-offset-gray-900 scale-105 token-selected-shimmer',
+          isInteractive &&
+            'hover:scale-110 hover:-translate-y-0.5 cursor-pointer active:scale-95 active:translate-y-0',
+          selected &&
+            !isCollecting &&
+            'ring-[3px] ring-yellow-300 ring-offset-2 ring-offset-gray-900 scale-105 token-selected-shimmer',
           isCollecting && 'token-collect',
           disabled && 'opacity-50 cursor-not-allowed'
         )}
         style={{
           boxShadow: isInteractive
-            ? '0 12px 24px rgba(0,0,0,0.4), 0 6px 12px rgba(0,0,0,0.3), inset 0 -4px 8px rgba(0,0,0,0.25), inset 0 4px 12px rgba(255,255,255,0.4), inset 0 -1px 2px rgba(0,0,0,0.3)'
-            : '0 8px 16px rgba(0,0,0,0.3), 0 4px 8px rgba(0,0,0,0.2), inset 0 -3px 6px rgba(0,0,0,0.2), inset 0 3px 8px rgba(255,255,255,0.35)',
+            ? '0 10px 20px rgba(0,0,0,0.45), 0 4px 8px rgba(0,0,0,0.35), inset 0 -3px 6px rgba(0,0,0,0.35), inset 0 3px 6px rgba(255,255,255,0.35)'
+            : '0 6px 14px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3), inset 0 -2px 5px rgba(0,0,0,0.3), inset 0 2px 5px rgba(255,255,255,0.3)',
         }}
         aria-label={`${color} token${count !== undefined ? `: ${count}` : ''}${selected ? ', selected' : ''}`}
         aria-pressed={selected || undefined}
       >
         <div
-          className="absolute inset-0 rounded-full bg-gradient-to-b from-white/50 via-white/10 to-transparent pointer-events-none"
-          style={{ clipPath: 'ellipse(40% 30% at 50% 20%)' }}
+          className="pointer-events-none absolute inset-[2px] rounded-full bg-gradient-to-b from-white/35 via-transparent to-black/25"
+          aria-hidden
         />
+
+        <ChipNotches />
 
         <div
-          className="absolute inset-0 rounded-full bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none"
-          style={{ clipPath: 'ellipse(45% 25% at 50% 85%)' }}
+          className="pointer-events-none absolute inset-[22%] rounded-full border border-white/45 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.35)]"
+          aria-hidden
         />
 
-        {count !== undefined && (
-          <span
-            className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] font-extrabold relative z-10"
-            style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.4)' }}
-          >
-            {count}
-          </span>
-        )}
-        {colorblindMode && count === undefined && (
-          <span className="text-white font-bold text-xs drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] relative z-10">
-            {gemLabels[color]}
-          </span>
-        )}
+        <span className="relative z-10 flex items-center justify-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+          {isGold ? (
+            <span
+              className={cn(
+                'rounded-full border border-yellow-200/70 bg-gradient-to-br from-yellow-200 via-yellow-400 to-yellow-700',
+                size === 'sm' && 'h-[18px] w-[18px]',
+                size === 'md' && 'h-4 w-4',
+                size === 'lg' && 'h-6 w-6'
+              )}
+              aria-hidden
+            />
+          ) : (
+            <GemIllustration
+              kind={color as GemKind}
+              size={gemArtSize[size]}
+              className={cn(size === 'sm' && 'scale-[1.1]')}
+            />
+          )}
+          {colorblindMode && (
+            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+              {gemLabels[color]}
+            </span>
+          )}
+        </span>
       </button>
+      {count !== undefined && (
+        <span
+          className={cn(
+            'text-center font-extrabold tabular-nums text-parch',
+            'drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]',
+            size === 'sm' && 'text-[10px] leading-none',
+            size === 'md' && 'text-[11px] leading-none',
+            size === 'lg' && 'text-xs leading-none'
+          )}
+          aria-hidden
+        >
+          {count}
+        </span>
+      )}
       {colorblindMode && (
-        <span className="text-xs text-white font-medium">{gemNames[color]}</span>
+        <span className="text-xs font-medium text-white">{gemNames[color]}</span>
       )}
     </div>
   );

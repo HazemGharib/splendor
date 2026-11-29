@@ -30,15 +30,15 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen bg-gray-950 flex items-center justify-center p-6">
-          <div className="bg-gray-800 p-8 rounded-lg max-w-md w-full text-center">
-            <h2 className="text-2xl font-bold text-red-400 mb-4">Something went wrong</h2>
-            <p className="text-gray-300 mb-6">
+        <div className="min-h-screen bg-bg flex items-center justify-center p-6">
+          <div className="bg-raised p-8 rounded-lg max-w-md w-full text-center">
+            <h2 className="text-2xl font-bold text-danger mb-4">Something went wrong</h2>
+            <p className="text-fg-muted mb-6">
               {this.state.error?.message || 'An unexpected error occurred'}
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg"
+              className="bg-gilt hover:brightness-110 text-ink text-white font-semibold py-2 px-6 rounded-lg"
             >
               Reload Game
             </button>

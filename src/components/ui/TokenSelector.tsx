@@ -160,7 +160,7 @@ export function TokenSelector({ supply, playerTokens, onTakeTokens, disabled }: 
   return (
     <GamePanel
       title="Tokens"
-      icon={<GemIcon className="h-4 w-4 text-amber-400" />}
+      icon={<GemIcon className="h-4 w-4 text-gilt" />}
       collapsible
       summary={
         selectedTokens.length > 0
@@ -176,7 +176,7 @@ export function TokenSelector({ supply, playerTokens, onTakeTokens, disabled }: 
       )}
 
       {!hasMaxTokens && totalPlayerTokens >= 8 && (
-        <div className="mb-4 p-3 bg-yellow-950/40 backdrop-blur-sm border border-yellow-500/30 rounded-lg text-xs text-yellow-300 flex items-center gap-2">
+        <div className="mb-4 p-3 bg-yellow-950/40 backdrop-blur-sm border border-yellow-500/30 rounded-lg text-xs text-gilt-bright flex items-center gap-2">
           <BoltIcon className="w-4 h-4 shrink-0 text-yellow-400" />
           <span>Token limit: {totalPlayerTokens}/10</span>
         </div>
@@ -195,10 +195,10 @@ export function TokenSelector({ supply, playerTokens, onTakeTokens, disabled }: 
               className={cn(
                 'gem-token-hit relative flex min-h-[52px] min-w-[52px] items-center justify-center rounded-xl p-2 m-4 touch-manipulation',
                 !isCollectingThis && 'transition-all duration-200 ease-out',
-                isSelected && !isCollectingThis && 'bg-yellow-500/15 ring-2 ring-yellow-400/80 shadow-md shadow-yellow-500/20',
+                isSelected && !isCollectingThis && 'bg-gilt/15 ring-2 ring-gilt-bright/80 shadow-md shadow-yellow-500/20',
                 justSelected === color && 'token-select-pop',
-                !isSelected && !effectivelyDisabled && !isGold && !isCollecting && 'active:bg-gray-700/50',
-                !isSelected && !effectivelyDisabled && !isGold && !isCollecting && 'sm:hover:bg-gray-700/30',
+                !isSelected && !effectivelyDisabled && !isGold && !isCollecting && 'active:bg-surface-2/50',
+                !isSelected && !effectivelyDisabled && !isGold && !isCollecting && 'sm:hover:bg-surface-2/30',
                 effectivelyDisabled || isGold ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
               )}
               onClick={() => !isCollecting && handleTokenClick(color)}
@@ -215,7 +215,7 @@ export function TokenSelector({ supply, playerTokens, onTakeTokens, disabled }: 
                 isCollecting={isCollectingThis}
               />
               {isSelected && (
-                <div className="absolute -top-1 -right-1 w-7 h-7 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-full flex items-center justify-center text-gray-900 font-bold text-sm z-10 shadow-lg">
+                <div className="absolute -top-1 -right-1 w-7 h-7 bg-gradient-to-br from-gilt-bright to-gilt rounded-full flex items-center justify-center text-ink font-bold text-sm z-10 shadow-lg">
                   {selectedTokens.length === 1 ? 2 : selectedTokens.filter((c) => c === color).length}
                 </div>
               )}
@@ -250,14 +250,14 @@ export function TokenSelector({ supply, playerTokens, onTakeTokens, disabled }: 
       </div>
 
       {selectedTokens.length > 0 && !isValid && (
-        <div className="text-xs px-3 py-2 bg-yellow-700/30 backdrop-blur-sm border border-yellow-200/30 rounded-lg text-yellow-200 flex items-center gap-2">
-          <WarningIcon className="w-4 h-4 shrink-0 text-yellow-300" />
+        <div className="text-xs px-3 py-2 bg-yellow-700/30 backdrop-blur-sm border border-yellow-200/30 rounded-lg text-gilt-bright flex items-center gap-2">
+          <WarningIcon className="w-4 h-4 shrink-0 text-gilt-bright" />
           <span>{getValidationError()}</span>
         </div>
       )}
 
       {selectedTokens.length === 0 && !hasMaxTokens && (
-        <p className="text-center text-[11px] leading-relaxed text-gray-400">
+        <p className="text-center text-[11px] leading-relaxed text-fg-muted">
           Tap 3 different gems, or 1 gem with 4+ in supply for ×2
         </p>
       )}

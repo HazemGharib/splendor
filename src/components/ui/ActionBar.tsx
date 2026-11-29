@@ -6,9 +6,11 @@ import { PendingAction } from '../../models/PendingAction';
 import { RuleEngine } from '../../services/RuleEngine';
 import { GAME_CONSTANTS } from '../../utils/constants';
 import { GemToken } from '../game/Token/GemToken';
+import { GemIllustration, type GemKind } from '../game/Gem/GemIllustration';
 import { Button } from '../design-system/Button';
 import { cn } from '../../utils/cn';
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion';
+import { handleActionBarKeydown } from '../../utils/actionBarKeyboard';
 
 interface ActionBarProps {
   supply: TokenSupply;
@@ -23,6 +25,13 @@ interface ActionBarProps {
   onUndo: () => void;
   onEndTurn: () => void;
   pendingSummary?: string | null;
+  /**
+   * Switch a pending purchase to reserve (Reserve lives in the action bar,
+   * not on the card face).
+   */
+  onReserveInstead?: () => void;
+  /** False when reserved slots are full. */
+  canReserveInstead?: boolean;
 }
 
 const gemOrder: GemColor[] = [
@@ -48,10 +57,14 @@ function WarningIcon({ className }: { className?: string }) {
   );
 }
 
+function capitalizeGem(color: string): string {
+  return color.charAt(0).toUpperCase() + color.slice(1);
+}
+
 function describeSelection(selected: GemColor[], isTwoSame: boolean): string {
   if (selected.length === 0) return '';
-  if (isTwoSame) return `Take 2 ${selected[0]}`;
-  return `Take ${selected.join(', ')}`;
+  if (isTwoSame) return `Take 2 ${capitalizeGem(selected[0])}`;
+  return `Take ${selected.map(capitalizeGem).join(', ')}`;
 }
 
 export function ActionBar({
@@ -65,6 +78,8 @@ export function ActionBar({
   onUndo,
   onEndTurn,
   pendingSummary,
+  onReserveInstead,
+  canReserveInstead = true,
 }: ActionBarProps) {
   const [selectedTokens, setSelectedTokens] = useState<GemColor[]>([]);
   const [justSelected, setJustSelected] = useState<GemColor | null>(null);
@@ -235,33 +250,37 @@ export function ActionBar({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && canEndTurn && !disabled) {
-        e.preventDefault();
-        onEndTurn();
-      } else if ((e.key === 'Escape' || e.key === 'z' || e.key === 'Z') && canUndo && !disabled) {
-        if (e.key === 'z' && (e.metaKey || e.ctrlKey)) return;
-        e.preventDefault();
-        handleUndo();
-      }
+      handleActionBarKeydown(e, {
+        canEndTurn,
+        canUndo,
+        disabled,
+        onEndTurn,
+        onUndo: handleUndo,
+      });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleUndo closes over latest selection
   }, [canEndTurn, canUndo, disabled, onEndTurn]);
 
+  const showReserveInstead =
+    pendingAction?.type === 'PURCHASE' &&
+    !pendingAction.fromReserved &&
+    Boolean(onReserveInstead);
+
   return (
     <div
       id="action-bar"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#070a12]/95 pb-safe backdrop-blur-md"
+      className="tool-bar-glass fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
       role="region"
       aria-label="Action bar"
     >
       <div className="mx-auto flex max-w-[2000px] flex-col gap-1.5 px-2 py-2 sm:px-4 sm:py-2.5 lg:flex-row lg:items-center lg:gap-3 lg:px-6">
-        <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto sm:gap-2">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-gray-500 sm:text-xs">
+        <div className="flex min-w-0 items-end gap-1.5 overflow-visible py-0.5 sm:gap-2">
+          <span className="mb-1 shrink-0 text-[10px] font-bold uppercase tracking-wider text-fg-muted sm:text-xs">
             Bank
           </span>
-          <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="flex items-end gap-1 overflow-visible sm:gap-1.5">
             {gemOrder.map((color) => {
               const isSelected = selectedTokens.includes(color);
               const count = supply[color];
@@ -271,7 +290,7 @@ export function ActionBar({
                 <button
                   key={color}
                   type="button"
-                  disabled={bankLocked || isGold}
+                  disabled={bankLocked}
                   onClick={() => handleTokenClick(color)}
                   title={
                     isGold ? 'Gold tokens can only be obtained by reserving cards' : undefined
@@ -279,17 +298,20 @@ export function ActionBar({
                   aria-pressed={isSelected}
                   aria-label={`${color} gems in supply: ${count}${isSelected ? ', selected' : ''}`}
                   className={cn(
-                    'relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl touch-manipulation transition-all sm:h-11 sm:w-11',
-                    isSelected && 'bg-yellow-500/15 ring-2 ring-yellow-400/80',
+                    // ≥56px tall so 40px chip + count below never clips
+                    'relative flex h-14 min-h-[3.5rem] w-[2.75rem] shrink-0 flex-col items-center justify-end overflow-visible rounded-xl py-0.5 touch-manipulation transition-all',
+                    isSelected && 'bg-gilt/15 ring-2 ring-gilt-bright/80',
                     justSelected === color && 'token-select-pop',
-                    bankLocked || isGold
+                    bankLocked
                       ? 'cursor-not-allowed opacity-40'
-                      : 'cursor-pointer hover:bg-white/5 active:bg-white/10'
+                      : isGold
+                        ? 'cursor-default'
+                        : 'cursor-pointer hover:bg-fg/5 active:bg-fg/10'
                   )}
                 >
                   <GemToken color={color} count={count} size="sm" selected={isSelected} />
                   {isSelected && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-yellow-300 to-yellow-500 text-[10px] font-bold text-gray-900 shadow">
+                    <span className="absolute -right-0.5 top-0 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-gilt-bright to-gilt text-[10px] font-bold text-ink shadow">
                       {selectedTokens.length === 1 && supply[color] >= 4
                         ? 2
                         : selectedTokens.filter((c) => c === color).length}
@@ -304,9 +326,29 @@ export function ActionBar({
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <div className="min-w-0 flex-1 text-left lg:text-right">
             {summaryText ? (
-              <p className="truncate text-xs text-amber-100 sm:text-sm">{summaryText}</p>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-parch sm:text-sm lg:justify-end">
+                <p className="truncate">{summaryText}</p>
+                {selectedTokens.length > 0 &&
+                  !(
+                    pendingAction?.type === 'PURCHASE' ||
+                    pendingAction?.type === 'RESERVE' ||
+                    pendingAction?.type === 'RESERVE_DECK'
+                  ) &&
+                  selectedTokens.map((color, i) =>
+                    color === GemColor.GOLD ? null : (
+                      <span
+                        key={`${color}-${i}`}
+                        className="inline-flex items-center gap-0.5 rounded bg-raised px-1 py-0.5"
+                        title={capitalizeGem(color)}
+                      >
+                        <GemIllustration kind={color as GemKind} size="xs" />
+                        <span className="text-[10px] font-semibold">{capitalizeGem(color)}</span>
+                      </span>
+                    )
+                  )}
+              </div>
             ) : (
-              <p className="truncate text-[11px] text-gray-500 sm:text-xs">
+              <p className="truncate text-[11px] text-fg-muted sm:text-xs">
                 {requiredDifferent < 3 && requiredDifferent > 0
                   ? `Pick ${requiredDifferent} available gem${requiredDifferent === 1 ? '' : 's'}, or 2 of one (4+ stock)`
                   : 'Pick 3 gems, or 1 with 4+ stock for ×2'}
@@ -319,7 +361,7 @@ export function ActionBar({
               <p
                 className={cn(
                   'text-[11px] tabular-nums',
-                  projectedTokens > 10 ? 'text-yellow-300' : 'text-gray-400'
+                  projectedTokens > 10 ? 'text-gilt-bright' : 'text-fg-muted'
                 )}
               >
                 Tokens {totalPlayerTokens} → {projectedTokens}/10
@@ -327,14 +369,29 @@ export function ActionBar({
               </p>
             )}
             {validationError && (
-              <p className="flex items-center gap-1 text-[11px] text-yellow-200 lg:justify-end">
+              <p className="flex items-center gap-1 text-[11px] text-warning lg:justify-end">
                 <WarningIcon className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{validationError}</span>
               </p>
             )}
+            {showReserveInstead && !canReserveInstead && (
+              <p className="text-[11px] text-fg-muted lg:text-right">Can&apos;t reserve (3/3)</p>
+            )}
           </div>
 
           <div className="flex shrink-0 gap-2">
+            {showReserveInstead && (
+              <Button
+                type="button"
+                variant="themeOutline"
+                size="sm"
+                disabled={disabled || !canReserveInstead}
+                onClick={onReserveInstead}
+                className="min-w-[5.5rem] font-semibold"
+              >
+                Reserve
+              </Button>
+            )}
             <Button
               type="button"
               variant="secondary"

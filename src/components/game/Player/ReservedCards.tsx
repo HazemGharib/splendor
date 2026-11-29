@@ -5,12 +5,7 @@ import { TokenInventory, BonusInventory } from '../../../models/Player';
 import { RuleEngine } from '../../../services/RuleEngine';
 import type { CardAnimationType } from '../../../hooks/useCardActionAnimation';
 import { cn } from '../../../utils/cn';
-
-const levelColors = {
-  1: 'border-green-700 bg-green-900',
-  2: 'border-blue-700 bg-blue-900',
-  3: 'border-purple-700 bg-purple-900',
-} as const;
+import { levelDeckClasses } from '../../../utils/levelStyles';
 
 interface ReservedCardsProps {
   cards: DevelopmentCard[];
@@ -29,7 +24,7 @@ function FaceDownReservedCard({ level }: { level: 1 | 2 | 3 }) {
     <div
       className={cn(
         'relative flex h-[72px] w-[52px] items-center justify-center rounded-md border-2 shadow-md sm:h-[88px] sm:w-[64px]',
-        levelColors[level]
+        levelDeckClasses[level]
       )}
       title={`Reserved Level ${level} card (face-down)`}
       aria-label={`Reserved Level ${level} card, face-down`}
@@ -54,7 +49,7 @@ export function ReservedCards({
   if (faceDown) {
     return (
       <div>
-        <div className="mb-2 text-xs font-medium text-gray-200">
+        <div className="mb-2 text-xs font-medium text-fg">
           Reserved Cards ({cards.length}/3)
         </div>
         <div className="-mx-2 flex gap-1.5 overflow-x-auto px-2 pb-2 pt-1.5">
@@ -70,7 +65,7 @@ export function ReservedCards({
 
   return (
     <div>
-      <div className="mb-2 text-xs font-medium text-gray-200">
+      <div className="mb-2 text-xs font-medium text-fg">
         Reserved Cards ({cards.length}/3)
       </div>
       <div className="-mx-2 flex gap-1 overflow-x-auto px-2 pb-2 pt-1.5">

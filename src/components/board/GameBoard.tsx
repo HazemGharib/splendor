@@ -18,6 +18,7 @@ import { useSplendorTitleDebugTap } from '../../hooks/useDebugEasterEgg';
 import { useCardActionAnimation } from '../../hooks/useCardActionAnimation';
 import { trackEvent } from '../../services/analytics/posthogClient';
 import { PendingAction } from '../../models/PendingAction';
+import { GAME_CONSTANTS } from '../../utils/constants';
 
 /** Rare UI: only load when a winner exists / debug mode is opened. */
 const WinnerModal = lazy(() =>
@@ -27,6 +28,10 @@ const DebugPanel = lazy(() =>
   import('../debug/DebugPanel').then((m) => ({ default: m.DebugPanel }))
 );
 
+function capitalizeGem(color: string): string {
+  return color.charAt(0).toUpperCase() + color.slice(1);
+}
+
 function pendingCardSummary(
   pending: PendingAction | null,
   findCard: (id: string) => { level: number; prestige: number; bonus: string } | undefined
@@ -35,14 +40,14 @@ function pendingCardSummary(
   if (pending.type === 'PURCHASE') {
     const card = findCard(pending.cardId);
     if (!card) return 'Purchase card';
-    return `Buy Level ${card.level} · ${card.bonus}${card.prestige ? ` · ${card.prestige} pts` : ''}${
+    return `Buy Level ${card.level} · ${capitalizeGem(card.bonus)}${card.prestige ? ` · ${card.prestige} pts` : ''}${
       pending.fromReserved ? ' (reserved)' : ''
     }`;
   }
   if (pending.type === 'RESERVE') {
     const card = findCard(pending.cardId);
     if (!card) return 'Reserve card';
-    return `Reserve Level ${card.level} · ${card.bonus}`;
+    return `Reserve Level ${card.level} · ${capitalizeGem(card.bonus)}`;
   }
   if (pending.type === 'RESERVE_DECK') {
     return `Reserve top of Level ${pending.level} deck (face-down)`;
@@ -254,6 +259,13 @@ export function GameBoard() {
     setPendingAction({ type: 'RESERVE', cardId });
   };
 
+  /** Switch a pending market purchase to reserve (ActionBar — not card face). */
+  const handleReserveInstead = () => {
+    const pending = useGameStore.getState().pendingAction;
+    if (!pending || pending.type !== 'PURCHASE' || pending.fromReserved) return;
+    handleSelectReserve(pending.cardId);
+  };
+
   const handleSelectReserveBlind = (level: 1 | 2 | 3) => {
     if (hasPerformedAction || awaitingTokenDiscard || pendingNobleChoices) return;
     trackEvent('reserve_deck_clicked', {
@@ -331,16 +343,15 @@ export function GameBoard() {
   const cardSummary = pendingCardSummary(pendingAction, findCard);
 
   return (
-    <div className="app-bg min-h-dvh px-safe pt-safe">
-      <div className="mx-auto max-w-[2000px] p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
+    <div className="app-bg min-h-dvh pt-safe">
+      <div className="mx-auto max-w-[2000px] px-safe p-2 sm:p-4 lg:p-6">
         <header className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
           <h1
-            className={`select-none text-xl font-bold transition-all duration-1000 sm:text-3xl lg:text-4xl ${
+            className={`select-none font-brand text-xl font-bold transition-all duration-1000 sm:text-3xl lg:text-4xl ${
               titleBlessingActive
-                ? 'animate-[pulse_2.8s_ease-in-out_infinite] text-amber-100 drop-shadow-[0_0_14px_rgba(251,191,36,0.55)]'
-                : 'bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent'
+                ? 'animate-[pulse_2.8s_ease-in-out_infinite] text-gilt-bright drop-shadow-[0_0_14px_rgba(232,198,106,0.55)]'
+                : 'bg-gradient-to-b from-parch via-gilt-bright to-gilt bg-clip-text text-transparent'
             }`}
-            style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
             onClick={handleSplendorTitleTap}
           >
             Splendor
@@ -354,7 +365,7 @@ export function GameBoard() {
 
         {lastRound && phase === GamePhase.PLAYING && (
           <div
-            className="mb-2 rounded-lg border border-amber-500/40 bg-amber-950/50 px-3 py-2 text-center text-sm font-semibold text-amber-100"
+            className="mb-2 rounded-lg border border-gilt/40 bg-gilt/10 px-3 py-2 text-center text-sm font-semibold text-parch"
             role="status"
             aria-live="polite"
           >
@@ -362,8 +373,16 @@ export function GameBoard() {
           </div>
         )}
 
-        {currentPlayer && (
-          <div className="sticky top-0 z-30 -mx-2 mb-2 bg-[#070a12]/85 px-2 py-1.5 backdrop-blur-md sm:hidden">
+      </div>
+
+      {currentPlayer && (
+        <section
+          id="top-turn-bar"
+          className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 w-full border-y pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+          role="region"
+          aria-label="Current turn bar"
+        >
+          <div className="mx-auto max-w-[2000px] px-2 py-1.5 sm:hidden">
             <TurnIndicator
               compact
               currentPlayer={currentPlayer}
@@ -376,10 +395,7 @@ export function GameBoard() {
               animatingCardType={animatingCard?.type ?? null}
             />
           </div>
-        )}
-
-        {currentPlayer && (
-          <div className="sticky top-0 z-30 -mx-4 mb-2 hidden bg-[#070a12]/85 px-4 py-2 backdrop-blur-md sm:block lg:-mx-6 lg:px-6">
+          <div className="mx-auto hidden max-w-[2000px] px-4 py-2 sm:block lg:px-6">
             <TurnIndicator
               currentPlayer={currentPlayer}
               hasPerformedAction={hasPerformedAction}
@@ -391,8 +407,10 @@ export function GameBoard() {
               animatingCardType={animatingCard?.type ?? null}
             />
           </div>
-        )}
+        </section>
+      )}
 
+      <div className="mx-auto max-w-[2000px] px-safe p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
         <div className="mb-2">
           <NobleMarket
             nobles={nobles}
@@ -469,6 +487,11 @@ export function GameBoard() {
             onUndo={handleUndo}
             onEndTurn={handleEndTurn}
             pendingSummary={cardSummary}
+            onReserveInstead={handleReserveInstead}
+            canReserveInstead={
+              (currentPlayer?.reservedCards.length ?? 0) <
+              GAME_CONSTANTS.PLAYER.MAX_RESERVED_CARDS
+            }
           />
         )}
 

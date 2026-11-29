@@ -55,7 +55,7 @@ export function SettingsModal() {
       </ModalTrigger>
       <ModalContent className="lg:max-w-2xl max-w-sm max-h-max overflow-y-auto rounded-xl">
         <ModalHeader>
-          <ModalTitle className="text-4xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 text-transparent bg-clip-text" style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}>Settings</ModalTitle>
+          <ModalTitle className="text-4xl font-bold bg-gradient-to-r from-gilt-bright to-orange-400 text-transparent bg-clip-text" style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}>Settings</ModalTitle>
         </ModalHeader>
         
         <div className="space-y-4 py-4">
@@ -75,14 +75,14 @@ export function SettingsModal() {
                 }}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-gray-700 peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              <div className="w-11 h-6 bg-surface-2 peer-focus:ring-2 peer-focus:ring-gilt rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gilt"></div>
             </label>
           </div>
 
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium text-white">Colorblind Mode</div>
-              <div className="text-xs text-gray-400">
+              <div className="text-xs text-fg-muted">
                 Add patterns to gem tokens for better accessibility
               </div>
             </div>
@@ -93,7 +93,7 @@ export function SettingsModal() {
                 onChange={toggle}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-gray-700 peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              <div className="w-11 h-6 bg-surface-2 peer-focus:ring-2 peer-focus:ring-gilt rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gilt"></div>
             </label>
           </div>
         </div>

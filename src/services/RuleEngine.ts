@@ -170,6 +170,35 @@ export class RuleEngine {
     return goldNeeded <= playerTokens.gold;
   }
 
+  /**
+   * Remaining gems after bonuses, owned tokens, and gold wildcards.
+   * Empty array means the card is affordable.
+   */
+  static getAffordabilityShortfall(
+    cost: CardCost,
+    playerTokens: TokenInventory,
+    playerBonuses: BonusInventory
+  ): { color: keyof BonusInventory; need: number }[] {
+    const tokensNeeded = this.calculateRequiredTokens(cost, playerBonuses);
+    let goldLeft = playerTokens.gold;
+    const shortfall: { color: keyof BonusInventory; need: number }[] = [];
+
+    for (const [color, needed] of Object.entries(tokensNeeded)) {
+      const gemColor = color as keyof BonusInventory;
+      const available = playerTokens[gemColor as keyof TokenInventory] as number;
+      let missing = needed - available;
+      if (missing <= 0) continue;
+      const useGold = Math.min(missing, goldLeft);
+      goldLeft -= useGold;
+      missing -= useGold;
+      if (missing > 0) {
+        shortfall.push({ color: gemColor, need: missing });
+      }
+    }
+
+    return shortfall;
+  }
+
   static checkNobleVisit(player: PlayerState, noble: Noble): boolean {
     return Object.entries(noble.requirements).every(([color, required]) => {
       if (!required) return true;

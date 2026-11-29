@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useGameStore } from '../../../src/store/gameStore';
-import { GamePhase } from '../../../src/models/GameState';
-import { PlayerColor } from '../../../src/models/Player';
+import { useGameStore } from '../../src/store/gameStore';
+import { GamePhase } from '../../src/models/GameState';
+import { PlayerColor } from '../../src/models/Player';
 
 describe('Noble Visit Trigger', () => {
   beforeEach(() => {

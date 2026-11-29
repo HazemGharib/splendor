@@ -37,15 +37,15 @@ export function GamePanel({
   const heading = (
     <h2
       className={cn(
-        'flex min-w-0 items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-gray-300',
+        'flex min-w-0 items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-fg-muted',
         titleClassName
       )}
     >
-      <span className="h-4 w-1 shrink-0 rounded-full bg-gradient-to-b from-amber-400 to-amber-600" aria-hidden />
+      <span className="h-4 w-1 shrink-0 rounded-full bg-gradient-to-b from-gilt-bright to-gilt" aria-hidden />
       {icon}
       {title}
       {collapsible && !expanded && summary && (
-        <span className="truncate text-xs font-medium normal-case tracking-normal text-gray-500">
+        <span className="truncate text-xs font-medium normal-case tracking-normal text-fg-muted">
           · {summary}
         </span>
       )}
