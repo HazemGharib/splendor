@@ -30,6 +30,7 @@ export function CardCost({ cost, showDiscount, discount, compact = false }: Card
         return (
           <div
             key={color}
+            data-cost-item
             className={cn(
               'flex items-center font-extrabold tabular-nums text-white',
               compact
@@ -41,7 +42,7 @@ export function CardCost({ cost, showDiscount, discount, compact = false }: Card
                 '0 1px 2px rgba(0,0,0,1), 0 0 4px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7)',
             }}
           >
-            <span className="shrink-0">{finalCost}</span>
+            <span className="cost-number shrink-0">{finalCost}</span>
             {showDiscount && discountAmount > 0 && (
               <span className="text-[9px] font-semibold text-white/70 line-through md:text-xs">
                 {amount}
@@ -51,7 +52,7 @@ export function CardCost({ cost, showDiscount, discount, compact = false }: Card
               kind={color as GemKind}
               size="xs"
               className={cn(
-                'z-10 shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]',
+                'cost-gem z-10 shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]',
                 compact && '!h-2.5 !w-2.5'
               )}
             />
