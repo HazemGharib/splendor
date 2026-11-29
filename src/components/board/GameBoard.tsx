@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import { GamePhase } from '../../models/GameState';
 import { CardMarket } from './CardMarket';
@@ -15,6 +15,9 @@ import { NobleSelectionModal } from '../ui/NobleSelectionModal';
 import { DiscardTokensModal } from '../ui/DiscardTokensModal';
 import { AIService } from '../../services/AIService';
 import { useSplendorTitleDebugTap } from '../../hooks/useDebugEasterEgg';
+import { useKonamiEasterEgg } from '../../hooks/useKonamiEasterEgg';
+import { useKonamiBoardSwipe } from '../../hooks/useKonamiBoardSwipe';
+import { useSplashMosaic } from '../../hooks/useSplashMosaic';
 import { useCardActionAnimation } from '../../hooks/useCardActionAnimation';
 import { trackEvent } from '../../services/analytics/posthogClient';
 import { PendingAction } from '../../models/PendingAction';
@@ -99,6 +102,36 @@ export function GameBoard() {
   const titleBlessingTimeoutRef = useRef<number | null>(null);
   const currentPlayer = players[currentPlayerIndex];
   const onSplendorTitleDebugTap = useSplendorTitleDebugTap();
+
+  const {
+    playing: mosaicPlaying,
+    flipped: mosaicFlipped,
+    flipping: mosaicFlipping,
+    transitionMs: mosaicTransitionMs,
+    play: playMosaic,
+    skip: skipMosaic,
+    tileKey: mosaicTileKey,
+  } = useSplashMosaic();
+  const onKonami = useCallback(() => {
+    playMosaic();
+  }, [playMosaic]);
+  const { feedInput, handleDeckTap } = useKonamiEasterEgg({
+    onKonami,
+    isPlaying: mosaicPlaying,
+  });
+  const onKonamiSwipe = useCallback(
+    (input: Parameters<typeof feedInput>[0]) => {
+      feedInput(input);
+    },
+    [feedInput]
+  );
+  const {
+    setZoneRef: setKonamiSwipeZoneRef,
+    onPointerDown: onKonamiPointerDown,
+    onPointerMove: onKonamiPointerMove,
+    onPointerUp: onKonamiPointerUp,
+    onPointerCancel: onKonamiPointerCancel,
+  } = useKonamiBoardSwipe(onKonamiSwipe);
 
   const TITLE_BLESSING_WINDOW_MS = 5000;
   const TITLE_BLESSING_TAPS_REQUIRED = 5;
@@ -267,7 +300,26 @@ export function GameBoard() {
   };
 
   const handleSelectReserveBlind = (level: 1 | 2 | 3) => {
-    if (hasPerformedAction || awaitingTokenDiscard || pendingNobleChoices) return;
+    // Mobile Konami ending: Level III then Level I taps must not reserve
+    if (handleDeckTap(level)) return;
+
+    // Deck stays tappable for Konami while locked; only then gate real reserves
+    if (
+      hasPerformedAction ||
+      awaitingTokenDiscard ||
+      pendingNobleChoices ||
+      phase === GamePhase.GAME_OVER ||
+      currentPlayer?.isAI ||
+      pendingAction?.type === 'TAKE_TWO' ||
+      pendingAction?.type === 'TAKE_THREE'
+    ) {
+      return;
+    }
+    const levelKey = `level${level}` as const;
+    if (cardMarket[levelKey].deck.length === 0) return;
+    if ((currentPlayer?.reservedCards.length ?? 0) >= GAME_CONSTANTS.PLAYER.MAX_RESERVED_CARDS) {
+      return;
+    }
     trackEvent('reserve_deck_clicked', {
       component_id: 'card_market',
       level,
@@ -345,7 +397,7 @@ export function GameBoard() {
   return (
     <div className="app-bg min-h-dvh pt-safe">
       <div className="mx-auto max-w-[2000px] px-safe p-2 sm:p-4 lg:p-6">
-        <header className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
+        <header data-ee-dim className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
           <h1
             className={`select-none font-brand text-xl font-bold transition-all duration-1000 sm:text-3xl lg:text-4xl ${
               titleBlessingActive
@@ -378,6 +430,7 @@ export function GameBoard() {
       {currentPlayer && (
         <section
           id="top-turn-bar"
+          data-ee-dim
           className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 w-full border-y pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
           role="region"
           aria-label="Current turn bar"
@@ -411,7 +464,7 @@ export function GameBoard() {
       )}
 
       <div className="mx-auto max-w-[2000px] px-safe p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
-        <div className="mb-2">
+        <div className="mb-2" data-ee-dim>
           <NobleMarket
             nobles={nobles}
             disabled={phase === GamePhase.GAME_OVER || isCurrentPlayerAI}
@@ -419,7 +472,7 @@ export function GameBoard() {
         </div>
 
         <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_min(100%,22.5rem)] lg:gap-4">
-          <aside className="order-2 flex flex-col gap-3 lg:order-2">
+          <aside data-ee-dim className="order-2 flex flex-col gap-3 lg:order-2">
             {otherPlayerEntries.map(({ player }) => (
               <PlayerArea
                 key={player.id}
@@ -434,7 +487,14 @@ export function GameBoard() {
             ))}
           </aside>
 
-          <main className="order-1 min-w-0 lg:order-1">
+          <main
+            ref={setKonamiSwipeZoneRef}
+            className="order-1 min-w-0 lg:order-1"
+            onPointerDown={onKonamiPointerDown}
+            onPointerMove={onKonamiPointerMove}
+            onPointerUp={onKonamiPointerUp}
+            onPointerCancel={onKonamiPointerCancel}
+          >
             <CardMarket
               market={cardMarket}
               onCardClick={handleSelectPurchase}
@@ -458,6 +518,12 @@ export function GameBoard() {
               }
               animatingCardId={animatingCard?.id ?? null}
               animatingCardType={animatingCard?.type ?? null}
+              mosaicPlaying={mosaicPlaying}
+              mosaicFlipped={mosaicFlipped}
+              mosaicFlipping={mosaicFlipping}
+              mosaicTransitionMs={mosaicTransitionMs}
+              mosaicTileKey={mosaicTileKey}
+              onMosaicSkip={skipMosaic}
             />
           </main>
         </div>

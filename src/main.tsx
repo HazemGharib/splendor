@@ -4,6 +4,7 @@ import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
 import './styles/animations.css';
+import './styles/easterEgg.css';
 import './styles/gems.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

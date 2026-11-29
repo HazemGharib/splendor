@@ -271,6 +271,7 @@ export function ActionBar({
   return (
     <div
       id="action-bar"
+      data-ee-dim
       className="tool-bar-glass fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
       role="region"
       aria-label="Action bar"
@@ -379,7 +380,7 @@ export function ActionBar({
             )}
           </div>
 
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 gap-2" data-ee-actions>
             {showReserveInstead && (
               <Button
                 type="button"
