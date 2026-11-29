@@ -271,7 +271,7 @@ export function ActionBar({
   return (
     <div
       id="action-bar"
-      className="tool-bar-glass fixed inset-x-0 bottom-0 z-40 border-t pb-safe"
+      className="tool-bar-glass fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
       role="region"
       aria-label="Action bar"
     >
@@ -290,7 +290,7 @@ export function ActionBar({
                 <button
                   key={color}
                   type="button"
-                  disabled={bankLocked || isGold}
+                  disabled={bankLocked}
                   onClick={() => handleTokenClick(color)}
                   title={
                     isGold ? 'Gold tokens can only be obtained by reserving cards' : undefined
@@ -301,9 +301,11 @@ export function ActionBar({
                     'relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl touch-manipulation transition-all sm:h-11 sm:w-11',
                     isSelected && 'bg-gilt/15 ring-2 ring-gilt-bright/80',
                     justSelected === color && 'token-select-pop',
-                    bankLocked || isGold
+                    bankLocked
                       ? 'cursor-not-allowed opacity-40'
-                      : 'cursor-pointer hover:bg-fg/5 active:bg-fg/10'
+                      : isGold
+                        ? 'cursor-default'
+                        : 'cursor-pointer hover:bg-fg/5 active:bg-fg/10'
                   )}
                 >
                   <GemToken color={color} count={count} size="sm" selected={isSelected} />

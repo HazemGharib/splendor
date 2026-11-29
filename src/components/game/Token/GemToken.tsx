@@ -28,7 +28,7 @@ const colorClasses: Record<GemColor, string> = {
 };
 
 const sizeClasses = {
-  sm: 'w-8 h-8',
+  sm: 'w-10 h-10',
   md: 'w-12 h-12',
   lg: 'w-16 h-16',
 };
@@ -57,7 +57,7 @@ const gemLabels: Record<GemColor, string> = {
   [GemColor.GOLD]: 'G',
 };
 
-const NOTCH_COUNT = 8;
+const NOTCH_COUNT = 6;
 
 /** Evenly spaced white rim notches (poker-chip edge spots). */
 function ChipNotches() {
@@ -76,13 +76,13 @@ function ChipNotches() {
         return (
           <rect
             key={i}
-            x={x - 2.2}
-            y={y - 1.1}
-            width={4.4}
-            height={2.2}
+            x={x - 5.5}
+            y={y - 1.6}
+            width={11}
+            height={3.2}
             rx={1}
             fill="white"
-            opacity={0.92}
+            opacity={0.96}
             transform={`rotate(${rot} ${x} ${y})`}
           />
         );
@@ -151,14 +151,18 @@ export function GemToken({
             <span
               className={cn(
                 'rounded-full border border-yellow-200/70 bg-gradient-to-br from-yellow-200 via-yellow-400 to-yellow-700',
-                size === 'sm' && 'h-3 w-3',
+                size === 'sm' && 'h-[18px] w-[18px]',
                 size === 'md' && 'h-4 w-4',
                 size === 'lg' && 'h-6 w-6'
               )}
               aria-hidden
             />
           ) : (
-            <GemIllustration kind={color as GemKind} size={gemArtSize[size]} />
+            <GemIllustration
+              kind={color as GemKind}
+              size={gemArtSize[size]}
+              className={cn(size === 'sm' && 'scale-[1.1]')}
+            />
           )}
           {colorblindMode && (
             <span className="absolute inset-0 flex items-center justify-center text-[9px] font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
@@ -167,21 +171,20 @@ export function GemToken({
           )}
         </span>
 
-        {count !== undefined && (
-          <span
-            className={cn(
-              'absolute -bottom-0.5 -right-0.5 z-20 flex items-center justify-center rounded-full',
-              'border border-white/40 bg-ink/90 font-extrabold tabular-nums text-parch',
-              'shadow-md shadow-black/50',
-              size === 'sm' && 'h-4 min-w-4 px-0.5 text-[9px]',
-              size === 'md' && 'h-5 min-w-5 px-0.5 text-[10px]',
-              size === 'lg' && 'h-6 min-w-6 px-1 text-xs'
-            )}
-          >
-            {count}
-          </span>
-        )}
       </button>
+      {count !== undefined && (
+        <span
+          className={cn(
+            'mt-0.5 rounded bg-black/45 px-1 text-center font-extrabold tabular-nums text-parch',
+            size === 'sm' && 'text-[10px] leading-none',
+            size === 'md' && 'text-[11px] leading-none',
+            size === 'lg' && 'text-xs leading-none'
+          )}
+          aria-hidden
+        >
+          {count}
+        </span>
+      )}
       {colorblindMode && (
         <span className="text-xs font-medium text-white">{gemNames[color]}</span>
       )}

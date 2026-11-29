@@ -144,7 +144,7 @@ export function DevelopmentCardComponent({
           <div className="min-h-[0.5rem] flex-1" aria-hidden />
 
           {/* Soft bottom gradient (no dark cost box) + 2-col costs */}
-          <div className="shrink-0 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-0.5 pb-0.5 pt-3">
+          <div className="shrink-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.62)_28%,rgba(0,0,0,0)_55%)] px-0.5 pb-0.5 pt-3">
             <div className="min-h-[3.4rem]">
               <CardCost cost={card.cost} compact />
             </div>

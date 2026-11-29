@@ -39,7 +39,7 @@ export function CardCost({ cost, showDiscount, discount, compact = false }: Card
           <div
             key={color}
             className={cn(
-              'flex items-center font-extrabold tabular-nums',
+              'flex items-center rounded-sm bg-black/50 px-0.5 py-[1px] font-extrabold tabular-nums',
               'drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]',
               gemColors[color],
               compact

@@ -343,8 +343,8 @@ export function GameBoard() {
   const cardSummary = pendingCardSummary(pendingAction, findCard);
 
   return (
-    <div className="app-bg min-h-dvh px-safe pt-safe">
-      <div className="mx-auto max-w-[2000px] p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
+    <div className="app-bg min-h-dvh pt-safe">
+      <div className="mx-auto max-w-[2000px] px-safe p-2 sm:p-4 lg:p-6">
         <header className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
           <h1
             className={`select-none font-brand text-xl font-bold transition-all duration-1000 sm:text-3xl lg:text-4xl ${
@@ -373,8 +373,16 @@ export function GameBoard() {
           </div>
         )}
 
-        {currentPlayer && (
-          <div className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 -mx-2 mb-2 border-b px-2 py-1.5 sm:hidden">
+      </div>
+
+      {currentPlayer && (
+        <section
+          id="top-turn-bar"
+          className="tool-bar-glass tool-bar-glass-top z-30 w-full border-y pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+          role="region"
+          aria-label="Current turn bar"
+        >
+          <div className="mx-auto max-w-[2000px] px-2 py-1.5 sm:hidden">
             <TurnIndicator
               compact
               currentPlayer={currentPlayer}
@@ -387,10 +395,7 @@ export function GameBoard() {
               animatingCardType={animatingCard?.type ?? null}
             />
           </div>
-        )}
-
-        {currentPlayer && (
-          <div className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 -mx-4 mb-2 hidden border-b px-4 py-2 sm:block lg:-mx-6 lg:px-6">
+          <div className="mx-auto hidden max-w-[2000px] px-4 py-2 sm:block lg:px-6">
             <TurnIndicator
               currentPlayer={currentPlayer}
               hasPerformedAction={hasPerformedAction}
@@ -402,8 +407,10 @@ export function GameBoard() {
               animatingCardType={animatingCard?.type ?? null}
             />
           </div>
-        )}
+        </section>
+      )}
 
+      <div className="mx-auto max-w-[2000px] px-safe p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
         <div className="mb-2">
           <NobleMarket
             nobles={nobles}
