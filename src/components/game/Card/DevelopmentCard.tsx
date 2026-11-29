@@ -124,7 +124,7 @@ export function DevelopmentCardComponent({
         className={cn(
           'absolute inset-0',
           showUnaffordableDim &&
-            'opacity-[0.55] saturate-[0.6] transition-[opacity,filter] duration-200 motion-reduce:transition-none'
+            'grayscale transition-[filter] duration-200 motion-reduce:transition-none'
         )}
       >
         <img

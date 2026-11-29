@@ -13,7 +13,7 @@ const card: DevelopmentCard = {
 };
 
 describe('unaffordable card dimming', () => {
-  it('applies dim style only to unaffordable cards and keeps click interaction', async () => {
+  it('applies grayscale to unaffordable art layer only and keeps interaction', async () => {
     const onOpenMenu = vi.fn();
     const user = userEvent.setup();
 
@@ -26,8 +26,11 @@ describe('unaffordable card dimming', () => {
     });
     expect(unaffordable).toHaveClass('card-unaffordable-dim');
     const artLayer = unaffordable.querySelector('[data-card-art-layer]');
-    expect(artLayer).toHaveClass('opacity-[0.55]');
-    expect(artLayer).toHaveClass('saturate-[0.6]');
+    expect(artLayer).toHaveClass('grayscale');
+    expect(artLayer?.querySelector('.gem-illu')).toBeNull();
+    const costGem = unaffordable.querySelector('.cost-gem');
+    expect(costGem).toBeTruthy();
+    expect(artLayer?.contains(costGem ?? null)).toBe(false);
     await user.click(unaffordable);
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
 
@@ -40,8 +43,7 @@ describe('unaffordable card dimming', () => {
     });
     expect(affordable).not.toHaveClass('card-unaffordable-dim');
     const affordableArtLayer = affordable.querySelector('[data-card-art-layer]');
-    expect(affordableArtLayer).not.toHaveClass('opacity-[0.55]');
-    expect(affordableArtLayer).not.toHaveClass('saturate-[0.6]');
+    expect(affordableArtLayer).not.toHaveClass('grayscale');
     await user.click(affordable);
     expect(onOpenMenu2).toHaveBeenCalledTimes(1);
 
@@ -57,5 +59,7 @@ describe('unaffordable card dimming', () => {
       name: /Level 1 card, 1 prestige, ruby bonus — open Buy or Reserve/i,
     });
     expect(suppressed).not.toHaveClass('card-unaffordable-dim');
+    const suppressedArtLayer = suppressed.querySelector('[data-card-art-layer]');
+    expect(suppressedArtLayer).not.toHaveClass('grayscale');
   });
 });
