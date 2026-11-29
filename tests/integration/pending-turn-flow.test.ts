@@ -83,20 +83,21 @@ describe('Pending turn flow (undo / end turn)', () => {
   });
 
   it('does not reveal a replacement card until End Turn on purchase', () => {
-    useGameStore.setState((s) => {
-      s.players[0].tokens = {
-        emerald: 5,
-        diamond: 5,
-        sapphire: 5,
-        onyx: 5,
-        ruby: 5,
-        gold: 5,
-      };
-    });
-
     const card = useGameStore.getState().cardMarket.level1.visible[0];
     const nextInDeck = useGameStore.getState().cardMarket.level1.deck[0];
     const visibleBefore = useGameStore.getState().cardMarket.level1.visible.map((c) => c.id);
+
+    // Exact cost tokens so the buy always succeeds and stays under the 10-token cap.
+    useGameStore.setState((s) => {
+      s.players[0].tokens = {
+        emerald: card.cost.emerald ?? 0,
+        diamond: card.cost.diamond ?? 0,
+        sapphire: card.cost.sapphire ?? 0,
+        onyx: card.cost.onyx ?? 0,
+        ruby: card.cost.ruby ?? 0,
+        gold: 0,
+      };
+    });
 
     useGameStore.getState().setPendingAction({
       type: 'PURCHASE',
@@ -114,7 +115,10 @@ describe('Pending turn flow (undo / end turn)', () => {
     const after = useGameStore.getState();
     expect(after.players[0].cards.some((c) => c.id === card.id)).toBe(true);
     expect(after.cardMarket.level1.visible.some((c) => c.id === nextInDeck.id)).toBe(true);
-    expect(after.currentPlayerIndex).toBe(1);
+    if (!after.pendingNobleChoices) {
+      expect(after.currentPlayerIndex).toBe(1);
+    }
+    expect(after.awaitingTokenDiscard).toBe(false);
   });
 
   it('enforces one pending action — commit blocks a second action the same turn', () => {

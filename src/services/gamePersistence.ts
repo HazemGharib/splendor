@@ -35,6 +35,9 @@ export function saveGameProgress(game: GameState): void {
       winner: game.winner,
       turnCount: game.turnCount,
       hasPerformedAction: game.hasPerformedAction,
+      lastRound: game.lastRound,
+      awaitingTokenDiscard: game.awaitingTokenDiscard,
+      pendingNobleChoices: game.pendingNobleChoices,
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
   } catch {
@@ -48,7 +51,13 @@ export function loadGameProgress(): PersistedGame | null {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as unknown;
-    return isValidSavedGame(parsed) ? parsed : null;
+    if (!isValidSavedGame(parsed)) return null;
+    return {
+      ...parsed,
+      lastRound: parsed.lastRound ?? false,
+      awaitingTokenDiscard: parsed.awaitingTokenDiscard ?? false,
+      pendingNobleChoices: parsed.pendingNobleChoices ?? null,
+    };
   } catch {
     return null;
   }

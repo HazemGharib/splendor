@@ -1,10 +1,10 @@
 import { PlayerColor } from '../models/Player';
 
 const CONFETTI_PALETTES: Record<PlayerColor, string[]> = {
-  [PlayerColor.RED]: ['#ef4444', '#dc2626', '#f87171', '#fecaca', '#fca5a5'],
-  [PlayerColor.BLUE]: ['#3b82f6', '#2563eb', '#60a5fa', '#93c5fd', '#bfdbfe'],
-  [PlayerColor.GREEN]: ['#22c55e', '#16a34a', '#4ade80', '#86efac', '#bbf7d0'],
-  [PlayerColor.YELLOW]: ['#eab308', '#ca8a04', '#fde047', '#fef08a', '#fef9c3'],
+  [PlayerColor.RED]: ['#4a7c6f', '#3d6a5e', '#6a9b8f', '#a8cfc4', '#d4ebe4'],
+  [PlayerColor.BLUE]: ['#b5651d', '#9a5518', '#c97a33', '#e0a86a', '#f0d2a8'],
+  [PlayerColor.GREEN]: ['#8a5a6a', '#6e4854', '#a87888', '#d0a8b4', '#ead4da'],
+  [PlayerColor.YELLOW]: ['#c4a574', '#a88c5c', '#d4bc94', '#e8dcc4', '#f5efe4'],
 };
 
 function prefersReducedMotion(): boolean {

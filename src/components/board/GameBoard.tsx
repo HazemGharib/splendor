@@ -11,11 +11,14 @@ import { GameMenuModal } from '../ui/GameMenuModal';
 import { TurnIndicator } from '../ui/TurnIndicator';
 import { ActionBar } from '../ui/ActionBar';
 import { NobleVisitAnnouncement } from '../ui/NobleVisitAnnouncement';
+import { NobleSelectionModal } from '../ui/NobleSelectionModal';
+import { DiscardTokensModal } from '../ui/DiscardTokensModal';
 import { AIService } from '../../services/AIService';
 import { useSplendorTitleDebugTap } from '../../hooks/useDebugEasterEgg';
 import { useCardActionAnimation } from '../../hooks/useCardActionAnimation';
 import { trackEvent } from '../../services/analytics/posthogClient';
 import { PendingAction } from '../../models/PendingAction';
+import { GAME_CONSTANTS } from '../../utils/constants';
 
 /** Rare UI: only load when a winner exists / debug mode is opened. */
 const WinnerModal = lazy(() =>
@@ -25,6 +28,10 @@ const DebugPanel = lazy(() =>
   import('../debug/DebugPanel').then((m) => ({ default: m.DebugPanel }))
 );
 
+function capitalizeGem(color: string): string {
+  return color.charAt(0).toUpperCase() + color.slice(1);
+}
+
 function pendingCardSummary(
   pending: PendingAction | null,
   findCard: (id: string) => { level: number; prestige: number; bonus: string } | undefined
@@ -33,14 +40,17 @@ function pendingCardSummary(
   if (pending.type === 'PURCHASE') {
     const card = findCard(pending.cardId);
     if (!card) return 'Purchase card';
-    return `Buy Level ${card.level} · ${card.bonus}${card.prestige ? ` · ${card.prestige} pts` : ''}${
+    return `Buy Level ${card.level} · ${capitalizeGem(card.bonus)}${card.prestige ? ` · ${card.prestige} pts` : ''}${
       pending.fromReserved ? ' (reserved)' : ''
     }`;
   }
   if (pending.type === 'RESERVE') {
     const card = findCard(pending.cardId);
     if (!card) return 'Reserve card';
-    return `Reserve Level ${card.level} · ${card.bonus}`;
+    return `Reserve Level ${card.level} · ${capitalizeGem(card.bonus)}`;
+  }
+  if (pending.type === 'RESERVE_DECK') {
+    return `Reserve top of Level ${pending.level} deck (face-down)`;
   }
   return null;
 }
@@ -58,10 +68,14 @@ export function GameBoard() {
     hasPerformedAction,
     pendingAction,
     debugMode,
+    lastRound,
+    awaitingTokenDiscard,
+    pendingNobleChoices,
   } = state;
   const {
     purchaseCard,
     reserveCard,
+    reserveFromDeck,
     initGame,
     takeThreeTokens,
     takeTwoTokens,
@@ -72,6 +86,9 @@ export function GameBoard() {
     clearPendingAction,
     commitAndEndTurn,
     returnToSetup,
+    discardToken,
+    confirmTokenDiscard,
+    selectNoble,
   } = useGameStore();
 
   const [isAIThinking, setIsAIThinking] = useState(false);
@@ -129,12 +146,14 @@ export function GameBoard() {
     });
   }, [winner, players.length, state.turnCount]);
 
-  // AI turn logic — AI still mutates immediately then ends turn
+  // AI turn logic — AI mutates immediately then ends turn (store auto-handles discard/nobles)
   useEffect(() => {
     const shouldTriggerAI =
       phase === GamePhase.PLAYING &&
       currentPlayer?.isAI &&
       !hasPerformedAction &&
+      !awaitingTokenDiscard &&
+      !pendingNobleChoices &&
       !aiTurnInProgressRef.current;
 
     if (!shouldTriggerAI) {
@@ -156,7 +175,7 @@ export function GameBoard() {
     const thinkingTime = 1000 + Math.random() * 500;
 
     const timeoutId = setTimeout(async () => {
-      const move = await AIService.makeMove(state);
+      const move = await AIService.makeMove(useGameStore.getState());
 
       if (move) {
         switch (move.type) {
@@ -180,6 +199,11 @@ export function GameBoard() {
               reserveCard(move.cardId);
             }
             break;
+          case 'RESERVE_DECK':
+            if (move.level) {
+              reserveFromDeck(move.level);
+            }
+            break;
         }
       }
 
@@ -196,11 +220,13 @@ export function GameBoard() {
     phase,
     currentPlayer,
     hasPerformedAction,
-    state,
+    awaitingTokenDiscard,
+    pendingNobleChoices,
     takeThreeTokens,
     takeTwoTokens,
     purchaseCard,
     reserveCard,
+    reserveFromDeck,
     endTurn,
   ]);
 
@@ -215,7 +241,7 @@ export function GameBoard() {
   }, [cardMarket, currentPlayer?.reservedCards]);
 
   const handleSelectPurchase = (cardId: string, fromReserved?: boolean) => {
-    if (hasPerformedAction) return;
+    if (hasPerformedAction || awaitingTokenDiscard || pendingNobleChoices) return;
     trackEvent('purchase_card_clicked', {
       component_id: fromReserved ? 'reserved_cards' : 'card_market',
       card_id: cardId,
@@ -225,12 +251,28 @@ export function GameBoard() {
   };
 
   const handleSelectReserve = (cardId: string) => {
-    if (hasPerformedAction) return;
+    if (hasPerformedAction || awaitingTokenDiscard || pendingNobleChoices) return;
     trackEvent('reserve_card_clicked', {
       component_id: 'card_market',
       card_id: cardId,
     });
     setPendingAction({ type: 'RESERVE', cardId });
+  };
+
+  /** Switch a pending market purchase to reserve (ActionBar — not card face). */
+  const handleReserveInstead = () => {
+    const pending = useGameStore.getState().pendingAction;
+    if (!pending || pending.type !== 'PURCHASE' || pending.fromReserved) return;
+    handleSelectReserve(pending.cardId);
+  };
+
+  const handleSelectReserveBlind = (level: 1 | 2 | 3) => {
+    if (hasPerformedAction || awaitingTokenDiscard || pendingNobleChoices) return;
+    trackEvent('reserve_deck_clicked', {
+      component_id: 'card_market',
+      level,
+    });
+    setPendingAction({ type: 'RESERVE_DECK', level });
   };
 
   const handlePurchaseReserved = (cardId: string) => {
@@ -249,6 +291,11 @@ export function GameBoard() {
       runWithAnimation(pending.cardId, pending.type === 'PURCHASE' ? 'purchase' : 'reserve', () => {
         commitAndEndTurn();
       });
+      return;
+    }
+
+    if (pending.type === 'RESERVE_DECK') {
+      commitAndEndTurn();
       return;
     }
 
@@ -271,14 +318,19 @@ export function GameBoard() {
 
   const isCurrentPlayerAI = currentPlayer?.isAI || false;
   const humanActionsLocked =
-    phase === GamePhase.GAME_OVER || hasPerformedAction || isCurrentPlayerAI;
+    phase === GamePhase.GAME_OVER ||
+    hasPerformedAction ||
+    isCurrentPlayerAI ||
+    awaitingTokenDiscard ||
+    Boolean(pendingNobleChoices);
   const cardActionPending =
-    pendingAction?.type === 'PURCHASE' || pendingAction?.type === 'RESERVE';
+    pendingAction?.type === 'PURCHASE' ||
+    pendingAction?.type === 'RESERVE' ||
+    pendingAction?.type === 'RESERVE_DECK';
   const selectedCardId =
     pendingAction?.type === 'PURCHASE' || pendingAction?.type === 'RESERVE'
       ? pendingAction.cardId
       : null;
-  // One action: if tokens are pending, cards can't be chosen (and vice versa via ActionBar)
   const cardsDisabled =
     humanActionsLocked ||
     pendingAction?.type === 'TAKE_TWO' ||
@@ -291,17 +343,15 @@ export function GameBoard() {
   const cardSummary = pendingCardSummary(pendingAction, findCard);
 
   return (
-    <div className="app-bg min-h-dvh px-safe pt-safe">
-      <div className="mx-auto max-w-[2000px] p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
-        {/* Header */}
+    <div className="app-bg min-h-dvh pt-safe">
+      <div className="mx-auto max-w-[2000px] px-safe p-2 sm:p-4 lg:p-6">
         <header className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
           <h1
-            className={`select-none text-xl font-bold transition-all duration-1000 sm:text-3xl lg:text-4xl ${
+            className={`select-none font-brand text-xl font-bold transition-all duration-1000 sm:text-3xl lg:text-4xl ${
               titleBlessingActive
-                ? 'text-amber-100 drop-shadow-[0_0_14px_rgba(251,191,36,0.55)] animate-[pulse_2.8s_ease-in-out_infinite]'
-                : 'bg-gradient-to-b from-white via-amber-50 to-amber-200/80 bg-clip-text text-transparent'
+                ? 'animate-[pulse_2.8s_ease-in-out_infinite] text-gilt-bright drop-shadow-[0_0_14px_rgba(232,198,106,0.55)]'
+                : 'bg-gradient-to-b from-parch via-gilt-bright to-gilt bg-clip-text text-transparent'
             }`}
-            style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
             onClick={handleSplendorTitleTap}
           >
             Splendor
@@ -313,38 +363,54 @@ export function GameBoard() {
           </div>
         </header>
 
-        {/* Sticky turn bar — mobile */}
-        {currentPlayer && (
-          <div className="sticky top-0 z-30 -mx-2 mb-2 bg-[#070a12]/85 px-2 py-1.5 backdrop-blur-md sm:hidden">
+        {lastRound && phase === GamePhase.PLAYING && (
+          <div
+            className="mb-2 rounded-lg border border-gilt/40 bg-gilt/10 px-3 py-2 text-center text-sm font-semibold text-parch"
+            role="status"
+            aria-live="polite"
+          >
+            Last round — finish so every player has an equal number of turns
+          </div>
+        )}
+
+      </div>
+
+      {currentPlayer && (
+        <section
+          id="top-turn-bar"
+          className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 w-full border-y pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+          role="region"
+          aria-label="Current turn bar"
+        >
+          <div className="mx-auto max-w-[2000px] px-2 py-1.5 sm:hidden">
             <TurnIndicator
               compact
               currentPlayer={currentPlayer}
               hasPerformedAction={hasPerformedAction}
               pendingAction={pendingAction}
               isAIThinking={isAIThinking}
+              lastRound={lastRound}
               onPurchaseReserved={handlePurchaseReserved}
               animatingCardId={animatingCard?.id ?? null}
               animatingCardType={animatingCard?.type ?? null}
             />
           </div>
-        )}
-
-        {/* Sticky turn indicator — tablet+ */}
-        {currentPlayer && (
-          <div className="sticky top-0 z-30 -mx-4 mb-2 hidden bg-[#070a12]/85 px-4 py-2 backdrop-blur-md sm:block lg:-mx-6 lg:px-6">
+          <div className="mx-auto hidden max-w-[2000px] px-4 py-2 sm:block lg:px-6">
             <TurnIndicator
               currentPlayer={currentPlayer}
               hasPerformedAction={hasPerformedAction}
               pendingAction={pendingAction}
               isAIThinking={isAIThinking}
+              lastRound={lastRound}
               onPurchaseReserved={handlePurchaseReserved}
               animatingCardId={animatingCard?.id ?? null}
               animatingCardType={animatingCard?.type ?? null}
             />
           </div>
-        )}
+        </section>
+      )}
 
-        {/* Nobles — compact strip */}
+      <div className="mx-auto max-w-[2000px] px-safe p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
         <div className="mb-2">
           <NobleMarket
             nobles={nobles}
@@ -352,7 +418,6 @@ export function GameBoard() {
           />
         </div>
 
-        {/* Main: market first on mobile; players sidebar on desktop */}
         <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_min(100%,22.5rem)] lg:gap-4">
           <aside className="order-2 flex flex-col gap-3 lg:order-2">
             {otherPlayerEntries.map(({ player }) => (
@@ -374,6 +439,7 @@ export function GameBoard() {
               market={cardMarket}
               onCardClick={handleSelectPurchase}
               onReserve={handleSelectReserve}
+              onReserveBlind={handleSelectReserveBlind}
               reservedCardCount={currentPlayer?.reservedCards.length ?? 0}
               playerTokens={currentPlayer?.tokens}
               playerBonuses={currentPlayer?.bonuses}
@@ -381,9 +447,14 @@ export function GameBoard() {
               disabled={cardsDisabled}
               selectedCardId={selectedCardId}
               pendingActionType={
-                pendingAction?.type === 'PURCHASE' || pendingAction?.type === 'RESERVE'
+                pendingAction?.type === 'PURCHASE' ||
+                pendingAction?.type === 'RESERVE' ||
+                pendingAction?.type === 'RESERVE_DECK'
                   ? pendingAction.type
                   : null
+              }
+              pendingReserveDeckLevel={
+                pendingAction?.type === 'RESERVE_DECK' ? pendingAction.level : null
               }
               animatingCardId={animatingCard?.id ?? null}
               animatingCardType={animatingCard?.type ?? null}
@@ -392,32 +463,54 @@ export function GameBoard() {
         </div>
       </div>
 
-      {!isCurrentPlayerAI && phase === GamePhase.PLAYING && (
-        <ActionBar
-          supply={tokenSupply}
-          playerTokens={
-            currentPlayer?.tokens || {
-              emerald: 0,
-              diamond: 0,
-              sapphire: 0,
-              onyx: 0,
-              ruby: 0,
-              gold: 0,
+      {!isCurrentPlayerAI &&
+        phase === GamePhase.PLAYING &&
+        !awaitingTokenDiscard &&
+        !pendingNobleChoices && (
+          <ActionBar
+            supply={tokenSupply}
+            playerTokens={
+              currentPlayer?.tokens || {
+                emerald: 0,
+                diamond: 0,
+                sapphire: 0,
+                onyx: 0,
+                ruby: 0,
+                gold: 0,
+              }
             }
-          }
-          pendingAction={pendingAction}
-          disabled={humanActionsLocked}
-          cardActionPending={cardActionPending}
-          turnKey={`${currentPlayerIndex}-${state.turnCount}`}
-          onPendingTakeChange={handlePendingTakeChange}
-          onUndo={handleUndo}
-          onEndTurn={handleEndTurn}
-          pendingSummary={cardSummary}
+            pendingAction={pendingAction}
+            disabled={humanActionsLocked}
+            cardActionPending={cardActionPending}
+            turnKey={`${currentPlayerIndex}-${state.turnCount}`}
+            onPendingTakeChange={handlePendingTakeChange}
+            onUndo={handleUndo}
+            onEndTurn={handleEndTurn}
+            pendingSummary={cardSummary}
+            onReserveInstead={handleReserveInstead}
+            canReserveInstead={
+              (currentPlayer?.reservedCards.length ?? 0) <
+              GAME_CONSTANTS.PLAYER.MAX_RESERVED_CARDS
+            }
+          />
+        )}
+
+      {awaitingTokenDiscard && currentPlayer && !currentPlayer.isAI && (
+        <DiscardTokensModal
+          tokens={currentPlayer.tokens}
+          onDiscard={discardToken}
+          onConfirm={confirmTokenDiscard}
         />
       )}
 
+      {pendingNobleChoices && pendingNobleChoices.length > 1 && (
+        <NobleSelectionModal nobles={pendingNobleChoices} onSelect={selectNoble} />
+      )}
+
       <Suspense fallback={null}>
-        {winner && <WinnerModal winner={winner} onExit={returnToSetup} />}
+        {winner && (
+          <WinnerModal winner={winner} players={players} onExit={returnToSetup} />
+        )}
         {debugMode && <DebugPanel />}
       </Suspense>
       <NobleVisitAnnouncement />

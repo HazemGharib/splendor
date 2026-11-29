@@ -16,21 +16,20 @@ interface NobleSelectionModalProps {
 export function NobleSelectionModal({ nobles, onSelect }: NobleSelectionModalProps) {
   return (
     <Modal open={nobles.length > 1}>
-      <ModalContent>
+      <ModalContent
+        className="max-h-[90vh] max-w-lg overflow-y-auto rounded-xl"
+        onPointerDownOutside={(e) => e.preventDefault()}
+      >
         <ModalHeader>
-          <ModalTitle>Choose a Noble</ModalTitle>
+          <ModalTitle className="text-xl text-white">Choose a Noble</ModalTitle>
           <ModalDescription>
-            You qualify for multiple nobles. Select one to visit.
+            You qualify for multiple nobles. Select one to visit this turn (only one noble per turn).
           </ModalDescription>
         </ModalHeader>
-        
-        <div className="flex gap-4 justify-center py-4">
+
+        <div className="flex flex-wrap justify-center gap-4 py-4">
           {nobles.map((noble) => (
-            <NobleTile
-              key={noble.id}
-              noble={noble}
-              onClick={() => onSelect(noble.id)}
-            />
+            <NobleTile key={noble.id} noble={noble} onClick={() => onSelect(noble.id)} />
           ))}
         </div>
       </ModalContent>

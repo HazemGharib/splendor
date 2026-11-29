@@ -44,4 +44,10 @@ export interface GameState {
   winner: PlayerState | null;
   turnCount: number;
   hasPerformedAction: boolean;
+  /** True once any player reaches 15 prestige; round finishes so all have equal turns. */
+  lastRound: boolean;
+  /** After End Turn, player must return tokens down to 10 before the turn advances. */
+  awaitingTokenDiscard: boolean;
+  /** Eligible nobles when the player must choose one (length > 1). */
+  pendingNobleChoices: Noble[] | null;
 }

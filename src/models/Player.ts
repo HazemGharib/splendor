@@ -8,6 +8,22 @@ export enum PlayerColor {
   YELLOW = 'yellow',
 }
 
+/**
+ * Crest display names — seat keys stay red/blue/green/yellow for saves,
+ * but the UI shows Teal / Copper / Plum / Sand (walnut theme, not gem hues).
+ */
+export const PLAYER_CREST_LABELS: Record<PlayerColor, string> = {
+  [PlayerColor.RED]: 'Teal',
+  [PlayerColor.BLUE]: 'Copper',
+  [PlayerColor.GREEN]: 'Plum',
+  [PlayerColor.YELLOW]: 'Sand',
+};
+
+export function playerDisplayName(color: PlayerColor, isAI: boolean): string {
+  const crest = PLAYER_CREST_LABELS[color];
+  return isAI ? `${crest} AI` : `${crest} Player`;
+}
+
 const ALL_PLAYER_COLORS: PlayerColor[] = [
   PlayerColor.RED,
   PlayerColor.BLUE,

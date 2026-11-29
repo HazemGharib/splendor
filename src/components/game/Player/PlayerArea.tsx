@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PlayerState, PlayerColor } from '../../../models/Player';
+import { PlayerState, PlayerColor, playerDisplayName } from '../../../models/Player';
 import { PlayerTokens } from './PlayerTokens';
 import { PlayerCards } from './PlayerCards';
 import { PlayerScore } from './PlayerScore';
@@ -25,18 +25,19 @@ interface PlayerAreaProps {
   compact?: boolean;
 }
 
+/* Crest ring colors — teal / copper / violet / sand (not gem hues). */
 const playerColorClasses: Record<PlayerColor, string> = {
-  [PlayerColor.RED]: 'bg-red-950/50 border-red-500/25',
-  [PlayerColor.BLUE]: 'bg-blue-950/50 border-blue-500/25',
-  [PlayerColor.GREEN]: 'bg-green-950/50 border-green-500/25',
-  [PlayerColor.YELLOW]: 'bg-yellow-950/50 border-yellow-500/25',
+  [PlayerColor.RED]: 'bg-player-red/15 border-player-red/40',
+  [PlayerColor.BLUE]: 'bg-player-blue/15 border-player-blue/40',
+  [PlayerColor.GREEN]: 'bg-player-green/15 border-player-green/40',
+  [PlayerColor.YELLOW]: 'bg-player-yellow/15 border-player-yellow/40',
 };
 
 const playerAccentClasses: Record<PlayerColor, string> = {
-  [PlayerColor.RED]: 'from-red-500/20 to-red-900/40',
-  [PlayerColor.BLUE]: 'from-blue-500/20 to-blue-900/40',
-  [PlayerColor.GREEN]: 'from-green-500/20 to-green-900/40',
-  [PlayerColor.YELLOW]: 'from-yellow-500/20 to-yellow-900/40',
+  [PlayerColor.RED]: 'from-player-red/25 to-player-red/5',
+  [PlayerColor.BLUE]: 'from-player-blue/25 to-player-blue/5',
+  [PlayerColor.GREEN]: 'from-player-green/25 to-player-green/5',
+  [PlayerColor.YELLOW]: 'from-player-yellow/25 to-player-yellow/5',
 };
 
 export function PlayerDetails({
@@ -58,21 +59,21 @@ export function PlayerDetails({
     <>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
         <div>
-          <div className="mb-1 text-xs font-medium text-gray-200">Tokens</div>
+          <div className="mb-1 text-xs font-medium text-fg">Tokens</div>
           <PlayerTokens tokens={player.tokens} />
         </div>
         <div>
-          <div className="mb-1 text-xs font-medium text-gray-200">Bonuses</div>
+          <div className="mb-1 text-xs font-medium text-fg">Bonuses</div>
           <PlayerBonuses bonuses={player.bonuses} />
         </div>
       </div>
 
       <div>
-        <div className="mb-1 text-xs font-medium text-gray-200">Cards ({player.cards.length})</div>
+        <div className="mb-1 text-xs font-medium text-fg">Cards ({player.cards.length})</div>
         <PlayerCards cards={player.cards} />
       </div>
 
-      {isCurrentPlayer && !player.isAI && (
+      {isCurrentPlayer && !player.isAI ? (
         <ReservedCards
           cards={player.reservedCards}
           playerTokens={player.tokens}
@@ -82,23 +83,23 @@ export function PlayerDetails({
           animatingCardId={animatingCardId}
           animatingCardType={animatingCardType}
         />
-      )}
-
-      {(player.isAI || !isCurrentPlayer) && player.reservedCards.length > 0 && (
-        <div>
-          <div className="mb-1 text-xs font-medium text-gray-200">
-            Reserved ({player.reservedCards.length})
-          </div>
-          <div className="text-xs italic text-gray-300">Hidden</div>
-        </div>
+      ) : (
+        player.reservedCards.length > 0 && (
+          <ReservedCards
+            cards={player.reservedCards}
+            playerTokens={player.tokens}
+            playerBonuses={player.bonuses}
+            faceDown
+          />
+        )
       )}
 
       {player.nobles.length > 0 && (
         <div>
-          <div className="mb-1 text-xs font-medium text-gray-200">
+          <div className="mb-1 text-xs font-medium text-fg">
             Nobles ({player.nobles.length})
           </div>
-          <div className="text-xs font-medium text-purple-300 sm:text-sm">
+          <div className="text-xs font-medium text-gilt-bright sm:text-sm">
             {player.nobles.map((n) => n.name).join(', ')}
           </div>
         </div>
@@ -136,7 +137,7 @@ export function PlayerArea({
         'bg-gradient-to-br shadow-lg shadow-black/30 transition-shadow duration-300',
         'p-2.5 sm:p-4',
         playerColorClasses[player.color],
-        isCurrentPlayer && 'ring-2 ring-amber-400/90 shadow-lg shadow-amber-400/15 turn-pulse'
+        isCurrentPlayer && 'ring-2 ring-gilt-bright/90 shadow-lg shadow-gilt/15 turn-pulse'
       )}
     >
       <div
@@ -150,23 +151,34 @@ export function PlayerArea({
         <Collapsible
           expanded={expanded}
           onExpandedChange={setExpanded}
-          label={`${player.color} player details`}
+          label={`${playerDisplayName(player.color, player.isAI)} details`}
         >
           <CollapsibleHeader className="items-start">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h3 className="truncate text-sm font-bold capitalize text-white drop-shadow-lg sm:text-lg">
-                  {player.color} {player.isAI ? 'AI' : 'Player'}
+                <span
+                  className={cn(
+                    'inline-block h-3 w-3 shrink-0 rounded-sm',
+                    player.color === 'red' && 'bg-player-red',
+                    player.color === 'blue' && 'bg-player-blue',
+                    player.color === 'green' && 'bg-player-green',
+                    player.color === 'yellow' && 'bg-player-yellow'
+                  )}
+                  aria-hidden
+                  title="Player crest"
+                />
+                <h3 className="truncate text-sm font-bold text-fg drop-shadow-lg sm:text-lg">
+                  {playerDisplayName(player.color, player.isAI)}
                 </h3>
                 {player.isAI && (
-                  <span className="rounded bg-purple-600 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-md sm:px-2 sm:text-xs">
+                  <span className="rounded bg-velvet px-1.5 py-0.5 text-[10px] font-semibold text-parch shadow-md ring-1 ring-gilt/40 sm:px-2 sm:text-xs">
                     AI
                   </span>
                 )}
               </div>
               {isCurrentPlayer && (
-                <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-yellow-300 drop-shadow sm:text-xs">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-yellow-300 animate-pulse" aria-hidden />
+                <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-gilt-bright drop-shadow sm:text-xs">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-gilt-bright animate-pulse" aria-hidden />
                   Current Turn
                 </span>
               )}
@@ -180,24 +192,24 @@ export function PlayerArea({
 
           {/* Collapsed summary */}
           {!expanded && (
-            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-300">
+            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg">
               <span>
-                <span className="text-gray-500">Gems</span> {totalTokens}
+                <span className="text-fg-muted">Gems</span> {totalTokens}
               </span>
               <span>
-                <span className="text-gray-500">Bonuses</span> {totalBonuses}
+                <span className="text-fg-muted">Bonuses</span> {totalBonuses}
               </span>
               <span>
-                <span className="text-gray-500">Cards</span> {player.cards.length}
+                <span className="text-fg-muted">Cards</span> {player.cards.length}
               </span>
               {player.reservedCards.length > 0 && (
                 <span>
-                  <span className="text-gray-500">Reserved</span> {player.reservedCards.length}
+                  <span className="text-fg-muted">Reserved</span> {player.reservedCards.length}
                 </span>
               )}
               {player.nobles.length > 0 && (
                 <span>
-                  <span className="text-gray-500">Nobles</span> {player.nobles.length}
+                  <span className="text-fg-muted">Nobles</span> {player.nobles.length}
                 </span>
               )}
             </div>

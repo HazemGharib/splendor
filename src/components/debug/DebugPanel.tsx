@@ -74,8 +74,8 @@ function DebugDevelopmentCardsGrouped({
         if (variant === 'picker' && atLevel.length === 0) {
           return (
             <div key={level}>
-              <div className="text-xs font-semibold text-gray-300 mb-1">Level {level}</div>
-              <div className="text-gray-500 text-xs italic py-1">
+              <div className="text-xs font-semibold text-fg-muted mb-1">Level {level}</div>
+              <div className="text-fg-muted text-xs italic py-1">
                 No cards left to add at this level
               </div>
             </div>
@@ -83,7 +83,7 @@ function DebugDevelopmentCardsGrouped({
         }
         return (
           <div key={level}>
-            <div className="text-xs font-semibold text-gray-300 mb-2 border-b border-white/10 pb-1">
+            <div className="text-xs font-semibold text-fg-muted mb-2 border-b border-line/10 pb-1">
               Level {level}
             </div>
             <div className="space-y-2">
@@ -92,7 +92,7 @@ function DebugDevelopmentCardsGrouped({
                 if (group.length === 0) return null;
                 return (
                   <div key={bonus}>
-                    <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 mb-1.5 pl-0.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted mb-1.5 pl-0.5">
                       {bonus}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -128,7 +128,7 @@ function DebugNobleTile({
   return (
     <div className="flex flex-col items-center gap-1 flex-shrink-0">
       {label && (
-        <span className="text-[10px] uppercase tracking-wide text-gray-400 font-semibold max-w-[104px] text-center leading-tight">
+        <span className="text-[10px] uppercase tracking-wide text-fg-muted font-semibold max-w-[104px] text-center leading-tight">
           {label}
         </span>
       )}
@@ -332,7 +332,7 @@ export function DebugPanel() {
         onClick={handleBackdropPointerDown}
       />
       <div
-        className="debug-panel-enter fixed bottom-4 left-4 z-50 flex max-h-[min(78vh,720px)] min-w-0 min-h-[min(78vh,720px)] flex-col overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-br from-violet-950/45 via-purple-950/35 to-indigo-950/45 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl ring-1 ring-white/10"
+        className="debug-panel-enter fixed bottom-4 left-4 z-50 flex max-h-[min(78vh,720px)] min-w-0 min-h-[min(78vh,720px)] flex-col overflow-hidden rounded-2xl border border-line-strong/35 bg-gradient-to-br from-violet-950/45 via-purple-950/35 to-indigo-950/45 p-4 shadow-2xl shadow-black/40 backdrop-blur-2xl ring-1 ring-fg/10"
         style={{ width: DEBUG_PANEL_MAX_WIDTH }}
         role="dialog"
         aria-label="Debug panel"
@@ -350,20 +350,20 @@ export function DebugPanel() {
               aria-hidden
             />
             <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center p-4 sm:p-6">
-              <div className="max-h-[min(52vh,420px)] w-full max-w-sm overflow-y-auto rounded-xl border border-amber-400/40 bg-gradient-to-b from-amber-950/95 to-yellow-900/50 p-4 shadow-2xl sm:p-5">
+              <div className="max-h-[min(52vh,420px)] w-full max-w-sm overflow-y-auto rounded-xl border border-gilt-bright/40 bg-gradient-to-b from-amber-950/95 to-yellow-900/50 p-4 shadow-2xl sm:p-5">
                 <p
                   id="debug-cheese-title"
-                  className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-amber-300 mb-3"
+                  className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-gilt-bright mb-3"
                 >
                   Officially unofficial congrats
                 </p>
-                <p className="text-[12px] italic leading-relaxed text-amber-50/95 whitespace-pre-line mb-5">
+                <p className="text-[12px] italic leading-relaxed text-parch/95 whitespace-pre-line mb-5">
                   {DEBUG_CHEESE_MESSAGE}
                 </p>
                 <button
                   type="button"
                   onClick={dismissCheeseOverlay}
-                  className="w-full text-[12px] rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 px-4 py-3 font-bold text-gray-900 shadow-lg transition hover:from-amber-400 hover:to-yellow-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-950"
+                  className="w-full text-[12px] rounded-lg bg-gradient-to-r from-gilt-bright to-gilt px-4 py-3 font-bold text-ink shadow-lg transition hover:from-gilt-bright hover:to-yellow-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-950"
                 >
                   Alright alright—show me the shiny buttons!
                 </button>
@@ -376,7 +376,7 @@ export function DebugPanel() {
         <div className="flex items-center gap-2">
           <span className="text-2xl">🐞</span>
           <h2 className="text-xl font-bold text-white">Debug Mode</h2>
-          <span className="text-xs px-2 py-1 bg-purple-600 text-white rounded font-semibold">
+          <span className="text-xs px-2 py-1 bg-velvet text-white rounded font-semibold">
             {currentPlayer.color} Player
           </span>
         </div>
@@ -394,8 +394,8 @@ export function DebugPanel() {
             className={cn(
               'px-4 py-2 rounded-lg font-semibold capitalize transition-all',
               selectedTab === tab
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'bg-white/10 text-gray-300 hover:bg-white/20'
+                ? 'bg-velvet text-white shadow-lg'
+                : 'bg-white/10 text-fg-muted hover:bg-fg/20'
             )}
           >
             {tab}
@@ -422,7 +422,7 @@ export function DebugPanel() {
             </div>
           )}
           {uniqueVisitorsError && (
-            <div className="mt-1 text-[11px] text-amber-300">
+            <div className="mt-1 text-[11px] text-gilt-bright">
               {uniqueVisitorsError}
             </div>
           )}
@@ -432,45 +432,45 @@ export function DebugPanel() {
               Users by country / region / city (last 30 days)
             </div>
             {uniqueVisitorsLoading ? (
-              <div className="mt-1 text-[11px] text-gray-300">Loading breakdown...</div>
+              <div className="mt-1 text-[11px] text-fg-muted">Loading breakdown...</div>
             ) : usersByRegionError ? (
-              <div className="mt-1 text-[11px] text-amber-300">{usersByRegionError}</div>
+              <div className="mt-1 text-[11px] text-gilt-bright">{usersByRegionError}</div>
             ) : usersByRegion.length === 0 ? (
-              <div className="mt-1 text-[11px] text-gray-300">No data yet.</div>
+              <div className="mt-1 text-[11px] text-fg-muted">No data yet.</div>
             ) : (
               <div className="mt-2 max-h-44 overflow-y-auto rounded border border-emerald-500/20 bg-black/20 p-1">
                 {countriesSorted.map(({ country, regions, totalUsers }) => (
-                  <details key={country} className="group rounded border border-white/10 mb-1 last:mb-0">
-                    <summary className="flex items-center justify-between cursor-pointer list-none px-2 py-1.5 text-[11px] hover:bg-white/5 transition-colors">
+                  <details key={country} className="group rounded border border-line/10 mb-1 last:mb-0">
+                    <summary className="flex items-center justify-between cursor-pointer list-none px-2 py-1.5 text-[11px] hover:bg-fg/5 transition-colors">
                       <div className="flex items-center min-w-0 pr-2">
-                        <span className="text-gray-400 mr-1.5 group-open:hidden">▶</span>
-                        <span className="text-gray-400 mr-1.5 hidden group-open:inline">▼</span>
-                        <span className="text-gray-100 font-semibold truncate">{country}</span>
+                        <span className="text-fg-muted mr-1.5 group-open:hidden">▶</span>
+                        <span className="text-fg-muted mr-1.5 hidden group-open:inline">▼</span>
+                        <span className="text-fg font-semibold truncate">{country}</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[10px] text-gray-400 hidden sm:inline">
+                        <span className="text-[10px] text-fg-muted hidden sm:inline">
                           {regions.length} region{regions.length === 1 ? '' : 's'}
                         </span>
                         <span className="text-emerald-200 font-bold tabular-nums">{totalUsers}</span>
                       </div>
                     </summary>
-                    <div className="px-2 pb-1 text-[10px] text-gray-500 group-open:hidden">
+                    <div className="px-2 pb-1 text-[10px] text-fg-muted group-open:hidden">
                       Click to expand
                     </div>
-                    <div className="border-t border-white/10">
+                    <div className="border-t border-line/10">
                       {regions.map((regionBlock) => (
                         <details
                           key={`${country}-${regionBlock.region}`}
                           className="group/region border-b border-white/5 last:border-b-0"
                         >
-                          <summary className="flex items-center justify-between cursor-pointer list-none pl-3 pr-2 py-1.5 text-[11px] hover:bg-white/5 transition-colors">
+                          <summary className="flex items-center justify-between cursor-pointer list-none pl-3 pr-2 py-1.5 text-[11px] hover:bg-fg/5 transition-colors">
                             <div className="flex items-center min-w-0 pr-2">
-                              <span className="text-gray-500 mr-1 group-open/region:hidden">▶</span>
-                              <span className="text-gray-500 mr-1 hidden group-open/region:inline">▼</span>
-                              <span className="text-gray-300 font-medium truncate">{regionBlock.region}</span>
+                              <span className="text-fg-muted mr-1 group-open/region:hidden">▶</span>
+                              <span className="text-fg-muted mr-1 hidden group-open/region:inline">▼</span>
+                              <span className="text-fg-muted font-medium truncate">{regionBlock.region}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-[10px] text-gray-500 hidden sm:inline">
+                              <span className="text-[10px] text-fg-muted hidden sm:inline">
                                 {regionBlock.cities.length} cit{regionBlock.cities.length === 1 ? 'y' : 'ies'}
                               </span>
                               <span className="text-white font-semibold tabular-nums">
@@ -484,8 +484,8 @@ export function DebugPanel() {
                                 key={`${country}-${regionBlock.region}-${cityRow.city}`}
                                 className="flex items-center justify-between py-1 text-[10px] border-b border-white/5 last:border-b-0"
                               >
-                                <span className="text-gray-400 truncate pr-2">{cityRow.city}</span>
-                                <span className="text-gray-100 font-semibold tabular-nums">
+                                <span className="text-fg-muted truncate pr-2">{cityRow.city}</span>
+                                <span className="text-fg font-semibold tabular-nums">
                                   {cityRow.uniqueUsers}
                                 </span>
                               </div>
@@ -504,12 +504,12 @@ export function DebugPanel() {
 
         {selectedTab === 'tokens' && (
           <div className="space-y-4">
-            <div className="text-sm text-gray-300 mb-2">
+            <div className="text-sm text-fg-muted mb-2">
               Move tokens between the bank and your hand (totals per gem stay the same as at setup). + is limited by bank stock and the 10-token hand cap.
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {gemColors.map((color) => (
-                <div key={color} className="bg-gray-900/50 p-3 rounded-lg border border-gray-700/50">
+                <div key={color} className="bg-raised/50 p-3 rounded-lg border border-line/50">
                   <div className="flex justify-center mb-2">
                     <GemToken color={color} count={currentPlayer.tokens[color]} size="md" />
                   </div>
@@ -536,7 +536,7 @@ export function DebugPanel() {
         {selectedTab === 'cards' && (
           <div className="space-y-3">
             <div
-              className="flex gap-2 p-1 rounded-xl bg-black/25 border border-white/10"
+              className="flex gap-2 p-1 rounded-xl bg-black/25 border border-line/10"
               role="tablist"
               aria-label="Card debug views"
             >
@@ -549,8 +549,8 @@ export function DebugPanel() {
                 className={cn(
                   'flex-1 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-all',
                   cardsSubTab === 'hand'
-                    ? 'bg-purple-600 text-white shadow-md'
-                    : 'text-gray-400 hover:text-white hover:bg-white/10'
+                    ? 'bg-velvet text-white shadow-md'
+                    : 'text-fg-muted hover:text-white hover:bg-fg/10'
                 )}
               >
                 Your hand
@@ -565,8 +565,8 @@ export function DebugPanel() {
                 className={cn(
                   'flex-1 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-all',
                   cardsSubTab === 'picker'
-                    ? 'bg-purple-600 text-white shadow-md'
-                    : 'text-gray-400 hover:text-white hover:bg-white/10'
+                    ? 'bg-velvet text-white shadow-md'
+                    : 'text-fg-muted hover:text-white hover:bg-fg/10'
                 )}
               >
                 Add cards
@@ -580,11 +580,11 @@ export function DebugPanel() {
                 aria-labelledby="debug-cards-tab-hand"
                 className="pt-1"
               >
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-fg-muted mb-2">
                   Click a tile to remove it from your purchased cards. Grouped by level, then bonus gem.
                 </p>
                 {currentPlayer.cards.length === 0 ? (
-                  <div className="text-gray-500 text-sm italic">No cards yet</div>
+                  <div className="text-fg-muted text-sm italic">No cards yet</div>
                 ) : (
                   <DebugDevelopmentCardsGrouped
                     cards={currentPlayer.cards}
@@ -602,7 +602,7 @@ export function DebugPanel() {
                 aria-labelledby="debug-cards-tab-add"
                 className="pt-1"
               >
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-fg-muted mb-2">
                   Cards still in supply (visible market or deck). Adding pulls from the market—slot refills from the deck—or from the deck only. None held by any player.
                 </p>
                 <DebugDevelopmentCardsGrouped
@@ -619,14 +619,14 @@ export function DebugPanel() {
         {selectedTab === 'nobles' && (
           <div className="space-y-5">
             <div>
-              <div className="text-sm text-gray-200 font-medium mb-1">
+              <div className="text-sm text-fg font-medium mb-1">
                 Your nobles
               </div>
-              <p className="text-xs text-gray-400 mb-2">
+              <p className="text-xs text-fg-muted mb-2">
                 Click a tile to return it to the board (prestige updates).
               </p>
               {currentPlayer.nobles.length === 0 ? (
-                <div className="text-gray-500 text-sm italic py-2">None in hand</div>
+                <div className="text-fg-muted text-sm italic py-2">None in hand</div>
               ) : (
                 <div className="flex gap-3 overflow-x-auto pb-2 pt-1 -mx-1 px-1">
                   {currentPlayer.nobles.map((noble) => (
@@ -642,14 +642,14 @@ export function DebugPanel() {
             </div>
 
             <div>
-              <div className="text-sm text-gray-200 font-medium mb-1">
+              <div className="text-sm text-fg font-medium mb-1">
                 On the board
               </div>
-              <p className="text-xs text-gray-400 mb-2">
+              <p className="text-xs text-fg-muted mb-2">
                 Click a tile to take it into hand. Use “Replace on board” to swap that slot for a noble not currently in play.
               </p>
               {availableNobles.length === 0 ? (
-                <div className="text-gray-500 text-sm italic py-2">No nobles on the board</div>
+                <div className="text-fg-muted text-sm italic py-2">No nobles on the board</div>
               ) : (
                 <div className="flex gap-3 overflow-x-auto pb-2 pt-1 -mx-1 px-1">
                   {availableNobles.map((noble) => (
@@ -658,7 +658,7 @@ export function DebugPanel() {
                       className={cn(
                         'flex flex-col items-center gap-1 flex-shrink-0 rounded-xl p-1 transition-shadow',
                         pendingBoardReplaceId === noble.id &&
-                          'ring-2 ring-amber-400 ring-offset-2 ring-offset-purple-950/80'
+                          'ring-2 ring-gilt-bright ring-offset-2 ring-offset-purple-950/80'
                       )}
                     >
                       <DebugNobleTile
@@ -673,7 +673,7 @@ export function DebugPanel() {
                             id === noble.id ? null : noble.id
                           )
                         }
-                        className="text-[10px] font-semibold text-amber-300 hover:text-amber-200 px-1 py-0.5 rounded bg-white/5 hover:bg-white/10"
+                        className="text-[10px] font-semibold text-gilt-bright hover:text-gilt-bright px-1 py-0.5 rounded bg-white/5 hover:bg-fg/10"
                       >
                         {pendingBoardReplaceId === noble.id ? 'Cancel swap' : 'Replace on board'}
                       </button>
@@ -684,24 +684,24 @@ export function DebugPanel() {
             </div>
 
             {pendingBoardReplaceId && (
-              <div className="rounded-lg border border-amber-500/40 bg-black/20 p-3">
+              <div className="rounded-lg border border-gilt/40 bg-black/20 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <p className="text-sm text-amber-200 font-medium">
+                  <p className="text-sm text-gilt-bright font-medium">
                     Swapping board slot — pick a replacement
                   </p>
                   <button
                     type="button"
                     onClick={() => setPendingBoardReplaceId(null)}
-                    className="text-xs text-gray-400 hover:text-white underline"
+                    className="text-xs text-fg-muted hover:text-white underline"
                   >
                     Cancel
                   </button>
                 </div>
-                <p className="text-xs text-gray-400 mb-3">
+                <p className="text-xs text-fg-muted mb-3">
                   Only nobles not on the board and not in any player&apos;s hand are listed. The previous noble leaves the game state.
                 </p>
                 {noblesAvailableForBoardSwap.length === 0 ? (
-                  <p className="text-sm text-gray-500 italic">
+                  <p className="text-sm text-fg-muted italic">
                     No nobles available to swap in (all are in play).
                   </p>
                 ) : (
@@ -727,7 +727,7 @@ export function DebugPanel() {
                             setPendingBoardReplaceId(null);
                           }
                         }}
-                        className="flex flex-col items-center gap-1 flex-shrink-0 rounded-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        className="flex flex-col items-center gap-1 flex-shrink-0 rounded-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gilt-bright"
                       >
                         <DebugNobleTile noble={noble} label="Use this noble" />
                       </div>
@@ -740,8 +740,8 @@ export function DebugPanel() {
         )}
       </div>
 
-      <div className="mt-3 shrink-0 border-t border-purple-500/30 pt-3">
-        <div className="text-xs text-gray-400">
+      <div className="mt-3 shrink-0 border-t border-gilt/30 pt-3">
+        <div className="text-xs text-fg-muted">
           Debug mode allows you to manipulate game state for testing purposes
         </div>
       </div>

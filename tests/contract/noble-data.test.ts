@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { DataLoader } from '../../../src/services/DataLoader';
-import noblesData from '../../../src/assets/data/nobles.json';
+import { DataLoader } from '../../src/services/DataLoader';
+import noblesData from '../../src/assets/data/nobles.json';
 
 describe('Noble Data Schema Contract', () => {
   it('should have exactly 10 nobles', () => {

@@ -9,13 +9,15 @@ interface CardMarketProps {
   market: CardMarketType;
   onCardClick?: (cardId: string) => void;
   onReserve?: (cardId: string) => void;
+  onReserveBlind?: (level: 1 | 2 | 3) => void;
   reservedCardCount?: number;
   playerTokens?: import('../../models/Player').TokenInventory;
   playerBonuses?: import('../../models/Player').BonusInventory;
   tokenSupply?: TokenSupply;
   disabled?: boolean;
   selectedCardId?: string | null;
-  pendingActionType?: 'PURCHASE' | 'RESERVE' | null;
+  pendingActionType?: 'PURCHASE' | 'RESERVE' | 'RESERVE_DECK' | null;
+  pendingReserveDeckLevel?: 1 | 2 | 3 | null;
   animatingCardId?: string | null;
   animatingCardType?: CardAnimationType | null;
 }
@@ -24,6 +26,7 @@ export function CardMarket({
   market,
   onCardClick,
   onReserve,
+  onReserveBlind,
   reservedCardCount,
   playerTokens,
   playerBonuses,
@@ -31,6 +34,7 @@ export function CardMarket({
   disabled,
   selectedCardId,
   pendingActionType,
+  pendingReserveDeckLevel,
   animatingCardId,
   animatingCardType,
 }: CardMarketProps) {
@@ -44,6 +48,7 @@ export function CardMarket({
     disabled,
     selectedCardId,
     pendingActionType,
+    pendingReserveDeckLevel,
     animatingCardId,
     animatingCardType,
   };
@@ -51,7 +56,7 @@ export function CardMarket({
   return (
     <GamePanel
       title="Card Market"
-      icon={<CardStackIcon className="h-4 w-4 text-amber-400" />}
+      icon={<CardStackIcon className="h-4 w-4 text-gilt" />}
       className="min-w-0"
     >
       <div className="space-y-3 sm:space-y-4">
@@ -59,18 +64,21 @@ export function CardMarket({
           cards={market.level3.visible}
           deckCount={market.level3.deck.length}
           level={3}
+          onReserveBlind={onReserveBlind ? () => onReserveBlind(3) : undefined}
           {...gridProps}
         />
         <CardGrid
           cards={market.level2.visible}
           deckCount={market.level2.deck.length}
           level={2}
+          onReserveBlind={onReserveBlind ? () => onReserveBlind(2) : undefined}
           {...gridProps}
         />
         <CardGrid
           cards={market.level1.visible}
           deckCount={market.level1.deck.length}
           level={1}
+          onReserveBlind={onReserveBlind ? () => onReserveBlind(1) : undefined}
           {...gridProps}
         />
       </div>

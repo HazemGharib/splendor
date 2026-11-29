@@ -1,5 +1,5 @@
 import { GemColor } from '../../models/Card';
-import { PlayerState } from '../../models/Player';
+import { PlayerState, PLAYER_CREST_LABELS, playerDisplayName } from '../../models/Player';
 import { PendingAction } from '../../models/PendingAction';
 import { GAME_CONSTANTS } from '../../utils/constants';
 import { GemIllustration, type GemKind } from '../game/Gem/GemIllustration';
@@ -19,6 +19,7 @@ interface TurnIndicatorProps {
   hasPerformedAction: boolean;
   pendingAction?: PendingAction | null;
   isAIThinking?: boolean;
+  lastRound?: boolean;
   compact?: boolean;
   className?: string;
   onPurchaseReserved?: (cardId: string) => void;
@@ -30,10 +31,10 @@ const MAX_TOKENS = GAME_CONSTANTS.PLAYER.MAX_TOKENS;
 const MAX_TAKE_PER_TURN = 3;
 
 const playerColorClass: Record<PlayerState['color'], string> = {
-  red: 'bg-red-600',
-  blue: 'bg-blue-600',
-  green: 'bg-green-600',
-  yellow: 'bg-yellow-600',
+  red: 'bg-player-red',
+  blue: 'bg-player-blue',
+  green: 'bg-player-green',
+  yellow: 'bg-player-yellow',
 };
 
 const gemOrder: GemKind[] = ['emerald', 'diamond', 'sapphire', 'onyx', 'ruby'];
@@ -110,7 +111,7 @@ function GemPowerCell({ power, compact }: { power: GemPower; compact?: boolean }
   return (
     <div
       className={cn(
-        'flex min-w-[3rem] flex-col items-center gap-0.5 rounded-lg bg-white/[0.06] px-2 py-1.5 ring-1 ring-white/10',
+        'flex min-w-[3rem] flex-col items-center gap-0.5 rounded-lg bg-fg/[0.06] px-2 py-1.5 ring-1 ring-fg/10',
         isEmpty && 'opacity-50'
       )}
       role="img"
@@ -127,14 +128,14 @@ function GemPowerCell({ power, compact }: { power: GemPower; compact?: boolean }
       <span className="text-sm font-bold leading-none tabular-nums text-white" aria-hidden>
         {total}
       </span>
-      <span className="text-[10px] leading-none tabular-nums text-gray-400" aria-hidden>
+      <span className="text-[10px] leading-none tabular-nums text-fg-muted" aria-hidden>
         {isGold ? (
           'token'
         ) : (
           <>
             {tokens}
-            <span className="text-gray-500">+</span>
-            <span className={bonuses > 0 ? 'text-amber-300/90' : undefined}>{bonuses}</span>
+            <span className="text-fg-muted">+</span>
+            <span className={bonuses > 0 ? 'text-gilt-bright/90' : undefined}>{bonuses}</span>
           </>
         )}
       </span>
@@ -156,9 +157,9 @@ function TokenCapacityBar({ total }: { total: number }) {
             'h-2 w-1 rounded-full transition-colors duration-300',
             i < total
               ? atCap
-                ? 'bg-red-400'
+                ? 'bg-danger'
                 : nearCap
-                  ? 'bg-amber-400'
+                  ? 'bg-gilt'
                   : 'bg-emerald-400/90'
               : 'bg-white/15'
           )}
@@ -175,9 +176,11 @@ function TokenCapacity({ totalTokens, compact }: { totalTokens: number; compact?
   const maxCollectable = Math.max(0, Math.min(MAX_TAKE_PER_TURN, MAX_TOKENS - totalTokens));
 
   const ariaLabel = `Tokens held: ${totalTokens} of ${MAX_TOKENS}. ${
-    maxCollectable > 0
-      ? `Can collect up to ${maxCollectable} more this turn.`
-      : 'Token limit reached, cannot collect.'
+    totalTokens > MAX_TOKENS
+      ? `Over limit — return ${totalTokens - MAX_TOKENS} after End Turn.`
+      : maxCollectable > 0
+        ? `Room for ${maxCollectable} more before the soft cap (you may take more and return).`
+        : 'At 10 tokens — you may still take gems and return down to 10 after End Turn.'
   }`;
 
   if (compact) {
@@ -186,17 +189,17 @@ function TokenCapacity({ totalTokens, compact }: { totalTokens: number; compact?
         <span
           className={cn(
             'text-xs font-bold tabular-nums',
-            atCap ? 'text-red-400' : nearCap ? 'text-amber-300' : 'text-white'
+            atCap ? 'text-danger' : nearCap ? 'text-gilt-bright' : 'text-white'
           )}
           aria-hidden
         >
           {totalTokens}
-          <span className="font-normal text-gray-500">/{MAX_TOKENS}</span>
+          <span className="font-normal text-fg-muted">/{MAX_TOKENS}</span>
         </span>
         <span
           className={cn(
             'rounded px-1 py-px text-[10px] font-bold tabular-nums',
-            maxCollectable > 0 ? 'bg-emerald-400/15 text-emerald-300' : 'bg-red-400/15 text-red-400'
+            maxCollectable > 0 ? 'bg-hint/15 text-hint' : 'bg-danger/15 text-danger'
           )}
           aria-hidden
         >
@@ -208,28 +211,28 @@ function TokenCapacity({ totalTokens, compact }: { totalTokens: number; compact?
 
   return (
     <div
-      className="flex flex-col justify-center gap-1 rounded-lg bg-white/[0.06] px-2.5 py-1.5 ring-1 ring-white/10"
+      className="flex flex-col justify-center gap-1 rounded-lg bg-fg/[0.06] px-2.5 py-1.5 ring-1 ring-fg/10"
       role="img"
       aria-label={ariaLabel}
       title={ariaLabel}
     >
       <div className="flex items-center gap-2" aria-hidden>
-        <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
+        <span className="text-[10px] font-medium uppercase tracking-wider text-fg-muted">
           Tokens
         </span>
         <span
           className={cn(
             'text-sm font-bold leading-none tabular-nums',
-            atCap ? 'text-red-400' : nearCap ? 'text-amber-300' : 'text-white'
+            atCap ? 'text-danger' : nearCap ? 'text-gilt-bright' : 'text-white'
           )}
         >
           {totalTokens}
-          <span className="font-normal text-gray-500">/{MAX_TOKENS}</span>
+          <span className="font-normal text-fg-muted">/{MAX_TOKENS}</span>
         </span>
         <span
           className={cn(
             'rounded px-1 py-px text-[10px] font-bold tabular-nums',
-            maxCollectable > 0 ? 'bg-emerald-400/15 text-emerald-300' : 'bg-red-400/15 text-red-400'
+            maxCollectable > 0 ? 'bg-hint/15 text-hint' : 'bg-danger/15 text-danger'
           )}
         >
           {maxCollectable > 0 ? `+${maxCollectable}` : 'Full'}
@@ -254,11 +257,11 @@ function StatusMessage({
     return (
       <div className="flex items-center gap-2">
         <div className="flex gap-1" aria-hidden>
-          <div className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-bounce motion-reduce:animate-none" style={{ animationDelay: '0ms' }} />
-          <div className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-bounce motion-reduce:animate-none" style={{ animationDelay: '150ms' }} />
-          <div className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-bounce motion-reduce:animate-none" style={{ animationDelay: '300ms' }} />
+          <div className="h-1.5 w-1.5 rounded-full bg-gilt animate-bounce motion-reduce:animate-none" style={{ animationDelay: '0ms' }} />
+          <div className="h-1.5 w-1.5 rounded-full bg-gilt animate-bounce motion-reduce:animate-none" style={{ animationDelay: '150ms' }} />
+          <div className="h-1.5 w-1.5 rounded-full bg-gilt animate-bounce motion-reduce:animate-none" style={{ animationDelay: '300ms' }} />
         </div>
-        <p className={cn('text-amber-400', compact ? 'text-xs font-medium' : 'text-xs sm:text-sm italic')}>
+        <p className={cn('text-gilt', compact ? 'text-xs font-medium' : 'text-xs sm:text-sm italic')}>
           AI thinking…
         </p>
       </div>
@@ -267,7 +270,7 @@ function StatusMessage({
 
   if (!currentPlayer.isAI && pendingAction && !hasPerformedAction) {
     return (
-      <p className={cn('text-amber-300', compact ? 'text-xs font-semibold' : 'text-xs sm:text-sm italic')}>
+      <p className={cn('text-gilt-bright', compact ? 'text-xs font-semibold' : 'text-xs sm:text-sm italic')}>
         Action ready — End Turn
       </p>
     );
@@ -275,13 +278,26 @@ function StatusMessage({
 
   if (!currentPlayer.isAI && !hasPerformedAction) {
     return (
-      <p className={cn('text-yellow-400', compact ? 'text-xs font-semibold' : 'text-xs sm:text-sm italic')}>
+      <p className={cn('text-gilt-bright', compact ? 'text-xs font-semibold' : 'text-xs sm:text-sm italic')}>
         Your turn
       </p>
     );
   }
 
   return null;
+}
+
+function LastRoundBadge({ compact }: { compact?: boolean }) {
+  return (
+    <span
+      className={cn(
+        'rounded bg-gilt/20 px-1.5 py-0.5 font-bold uppercase tracking-wide text-gilt-bright',
+        compact ? 'text-[10px]' : 'text-xs'
+      )}
+    >
+      Last round
+    </span>
+  );
 }
 
 /**
@@ -304,7 +320,7 @@ function ExpandedDetails({
   | 'animatingCardType'
 >) {
   return (
-    <div className="space-y-2 border-t border-white/10 pt-2.5 sm:space-y-3 sm:pt-3">
+    <div className="space-y-2 border-t border-line/10 pt-2.5 sm:space-y-3 sm:pt-3">
       <PlayerDetails
         player={currentPlayer}
         isCurrentPlayer
@@ -322,6 +338,7 @@ export function TurnIndicator({
   hasPerformedAction,
   pendingAction = null,
   isAIThinking,
+  lastRound = false,
   compact = false,
   className,
   onPurchaseReserved,
@@ -347,7 +364,7 @@ export function TurnIndicator({
         defaultExpanded={false}
         label={`${currentPlayer.color} player details`}
       >
-        <div className={cn('glass-panel flex flex-col gap-1.5 rounded-xl px-3 py-2', className)}>
+        <div className={cn('flex flex-col gap-1.5 rounded-xl px-1 py-0.5 sm:px-2', className)}>
           <CollapsibleHeader className="-mx-1.5 -my-1 flex-col items-stretch gap-1.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-white/[0.04] active:bg-white/[0.07]">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -358,12 +375,13 @@ export function TurnIndicator({
                   )}
                   aria-hidden
                 />
-                <p className="truncate text-sm font-bold capitalize text-white">
-                  {currentPlayer.color}
-                  <span className="font-normal text-gray-400">
+                <p className="truncate text-sm font-bold text-white">
+                  {PLAYER_CREST_LABELS[currentPlayer.color]}
+                  <span className="font-normal text-fg-muted">
                     {currentPlayer.isAI ? ' · AI' : ' · You'}
                   </span>
                 </p>
+                {lastRound && <LastRoundBadge compact />}
                 <PlayerScore prestige={currentPlayer.prestige} compact />
               </div>
               <div className="flex items-center gap-1">
@@ -405,19 +423,20 @@ export function TurnIndicator({
     <Collapsible
       key={currentPlayer.id}
       defaultExpanded={false}
-      label={`${currentPlayer.color} player details`}
+      label={`${playerDisplayName(currentPlayer.color, currentPlayer.isAI)} details`}
     >
-      <div className={cn('glass-panel flex flex-col gap-2 rounded-xl p-3 sm:p-4', className)}>
+      <div className={cn('flex flex-col gap-2 rounded-xl px-1 py-0.5 sm:px-2 sm:py-1', className)}>
         <CollapsibleHeader className="-mx-1.5 -my-1 flex-col items-stretch gap-3 rounded-lg px-1.5 py-1 transition-colors hover:bg-white/[0.04] active:bg-white/[0.07] lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center justify-between gap-3 lg:justify-start">
             <div className="flex items-center gap-3">
               <div className={cn('h-6 w-6 rounded-full sm:h-8 sm:w-8', playerColorClass[currentPlayer.color])} />
               <div>
-                <p className="text-xs text-gray-400 sm:text-sm">Current Turn</p>
-                <p className="text-base font-bold capitalize text-white sm:text-xl">
-                  {currentPlayer.color} {currentPlayer.isAI ? '(AI)' : 'Player'}
+                <p className="text-xs text-fg-muted sm:text-sm">Current Turn</p>
+                <p className="text-base font-bold text-white sm:text-xl">
+                  {playerDisplayName(currentPlayer.color, currentPlayer.isAI)}
                 </p>
               </div>
+              {lastRound && <LastRoundBadge />}
               <PlayerScore prestige={currentPlayer.prestige} />
             </div>
             <div className="flex items-center gap-1 lg:hidden">
