@@ -16,9 +16,9 @@ export function NobleTile({ noble, onClick, disabled, isMarket }: NobleTileProps
   return (
     <div
       className={cn(
-        'w-44 h-60 bg-purple-950 border-2 border-purple-600/70 rounded-xl overflow-hidden',
-        'shadow-lg shadow-black/40 ring-1 ring-white/10',
-        'flex flex-col transition-all duration-200 relative touch-manipulation',
+        'w-44 h-60 bg-velvet-deep border-2 border-gilt/55 rounded-xl overflow-hidden',
+        'shadow-lg shadow-black/40 ring-1 ring-gilt/20',
+        'flex flex-col transition-all duration-base relative touch-manipulation',
         onClick && !disabled && 'hover:scale-95 active:scale-100 cursor-pointer',
         disabled && 'opacity-50 cursor-not-allowed',
         isMarket &&
@@ -26,7 +26,7 @@ export function NobleTile({ noble, onClick, disabled, isMarket }: NobleTileProps
       )}
       onClick={!disabled ? onClick : undefined}
     >
-      <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-purple-900 to-transparent z-10 p-4" />
+      <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-velvet to-transparent z-10 p-4" />
       
       <img
         src={portraitUrl}
@@ -37,13 +37,13 @@ export function NobleTile({ noble, onClick, disabled, isMarket }: NobleTileProps
       />
       
       <div className="flex justify-center mt-2 absolute top-6 right-1">
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-b from-amber-100 to-amber-300 text-sm font-bold text-gray-900 shadow-md shadow-black/40 ring-1 ring-white/50">
+        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-b from-gilt-bright to-gilt text-sm font-bold text-ink shadow-md shadow-black/40 ring-1 ring-parch/50">
           {noble.prestige}
         </div>
       </div>
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-purple-900 via-purple-900/90 to-transparent z-10 py-4 px-2">
+      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-velvet-deep via-velvet/90 to-transparent z-10 py-4 px-2">
         <NobleRequirements requirements={noble.requirements} />
-        <div className="text-[8px] md:text-xs font-semibold text-center text-white mt-2">
+        <div className="text-[8px] md:text-xs font-semibold text-center text-parch mt-2">
           {noble.name}
         </div>
       </div>

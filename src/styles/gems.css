@@ -2,6 +2,8 @@
  * Support styles for gem illustrations (see GemIllustration.tsx for the
  * vector art itself): per-gem glow shadows, hover micro-interaction, and
  * the colorblind-mode pattern reveal.
+ *
+ * Soft setting shadows / halos only — gem SVG geometry and fills are untouched.
  */
 
 .gem-illu {
@@ -9,7 +11,8 @@
 }
 
 .gem-illu-diamond {
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 5px rgba(165, 180, 252, 0.5));
+  filter: drop-shadow(0 0 1px rgba(60, 50, 90, 0.75)) drop-shadow(0 1px 1px rgba(30, 18, 10, 0.5))
+    drop-shadow(0 0 5px rgba(165, 180, 252, 0.5));
 }
 
 .gem-illu-emerald {
@@ -24,14 +27,16 @@
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 5px rgba(239, 68, 68, 0.45));
 }
 
+/* Soft parchment rim halo so onyx stays visible on dark panels. */
 .gem-illu-onyx {
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 5px rgba(71, 85, 105, 0.5));
+  filter: drop-shadow(0 0 1.2px rgba(239, 227, 200, 0.7)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 5px rgba(140, 135, 148, 0.45));
 }
 
 /* Colorblind-mode pattern overlays inside each gem SVG */
 .gem-cb {
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 .colorblind-mode .gem-cb {
@@ -40,7 +45,7 @@
 
 /* Hover micro-interaction */
 .gem-bonus {
-  transition: transform 0.2s ease-out;
+  transition: transform var(--dur-base) var(--ease-out);
 }
 
 .gem-bonus:hover {

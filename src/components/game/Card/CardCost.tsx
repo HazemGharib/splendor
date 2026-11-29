@@ -9,11 +9,11 @@ interface CardCostProps {
 }
 
 const gemColors: Record<string, string> = {
-  emerald: 'text-green-500',
-  diamond: 'text-gray-100',
-  sapphire: 'text-blue-500',
-  onyx: 'text-gray-600',
-  ruby: 'text-red-500',
+  emerald: 'text-gem-emerald',
+  diamond: 'text-fg',
+  sapphire: 'text-gem-sapphire',
+  onyx: 'text-fg-muted',
+  ruby: 'text-gem-ruby',
 };
 
 export function CardCost({ cost, showDiscount, discount }: CardCostProps) {
@@ -30,8 +30,8 @@ export function CardCost({ cost, showDiscount, discount }: CardCostProps) {
           <div
             key={color}
             className={cn(
-              'flex items-center gap-1 px-1 py-1 rounded text-xs font-bold',
-              'bg-gray-900 border border-gray-700',
+              'flex items-center gap-1 px-1.5 py-1 rounded text-sm font-bold tabular-nums',
+              'bg-raised/95 border border-line shadow-sm',
               gemColors[color]
             )}
           >

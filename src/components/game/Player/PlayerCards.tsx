@@ -19,7 +19,7 @@ export function PlayerCards({ cards }: PlayerCardsProps) {
   }, {} as Record<GemColor, DevelopmentCard[]>);
 
   if (cards.length === 0) {
-    return <div className="text-xs text-gray-500">No cards yet</div>;
+    return <div className="text-xs text-fg-muted">No cards yet</div>;
   }
 
   return (
@@ -42,7 +42,7 @@ export function PlayerCards({ cards }: PlayerCardsProps) {
                 return (
                   <div
                     key={card.id}
-                    className="absolute rounded border-2 border-gray-700 overflow-hidden shadow-lg"
+                    className="absolute rounded border-2 border-line overflow-hidden shadow-lg"
                     style={{
                       width: '48px',
                       height: '64px',
@@ -66,7 +66,7 @@ export function PlayerCards({ cards }: PlayerCardsProps) {
                 );
               })}
             </div>
-            <div className="rounded-full border border-white/10 bg-white/10 px-2 py-0.5 text-xs font-semibold text-white">
+            <div className="rounded-full border border-line bg-white/10 px-2 py-0.5 text-xs font-semibold text-white">
               {colorCards.length}{hasMore && '+'}
             </div>
           </div>

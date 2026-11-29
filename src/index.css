@@ -6,14 +6,16 @@
 @tailwind utilities;
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-ui);
   line-height: 1.5;
   font-weight: 400;
+  color: var(--text);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
 }
 
 * {
@@ -29,6 +31,7 @@ body {
   min-height: 100dvh;
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
+  background-color: var(--bg);
 }
 
 /* Safe-area insets for notched phones */
@@ -50,14 +53,14 @@ body {
   min-height: 100vh;
 }
 
-/* Modern layered app background — deep slate with ambient amber/indigo glows */
+/* Warm dark board — subtle walnut shift from theme-d, still close to today */
 .app-bg {
-  background-color: #070a12;
+  background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(217, 119, 6, 0.13), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 0%, rgba(79, 70, 229, 0.1), transparent 55%),
-    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(21, 128, 61, 0.08), transparent 60%),
-    linear-gradient(180deg, #0b0f1a 0%, #070a12 100%);
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(201, 162, 74, 0.12), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 0%, rgba(58, 30, 42, 0.18), transparent 55%),
+    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(42, 31, 24, 0.5), transparent 60%),
+    linear-gradient(180deg, #15110e 0%, var(--bg) 100%);
   background-attachment: fixed;
 }
 
@@ -65,20 +68,20 @@ body {
 .glass-panel {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.045) 0%,
-    rgba(255, 255, 255, 0.015) 100%
+    rgba(255, 248, 230, 0.045) 0%,
+    rgba(255, 248, 230, 0.015) 100%
   );
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 1px 0 rgba(255, 248, 230, 0.05) inset,
     0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 /* Keyboard-visible focus ring, consistent across the app */
 :focus-visible {
-  outline: 2px solid rgba(251, 191, 36, 0.8);
+  outline: 2px solid rgba(232, 198, 106, 0.8);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -88,7 +91,7 @@ body {
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
+  scrollbar-color: rgba(185, 169, 142, 0.5) transparent;
 }
 
 /* Custom scrollbar styling */
@@ -102,12 +105,17 @@ body {
 }
 
 .overflow-x-auto::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.5);
+  background: rgba(185, 169, 142, 0.5);
   border-radius: 4px;
 }
 
 .overflow-x-auto::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 163, 175, 0.7);
+  background: rgba(185, 169, 142, 0.7);
+}
+
+/* Affordable card soft sheen helper (pairs with shadow-affordable) */
+.card-affordable {
+  position: relative;
 }
 
 /* Touch optimization */
@@ -115,7 +123,7 @@ body {
   /* Increase touch targets on primary controls — skip gem/token visuals */
   button:not(.gem-token-btn),
   a,
-  [role="button"]:not(.gem-token-hit) {
+  [role='button']:not(.gem-token-hit) {
     min-height: 44px;
     min-width: 44px;
   }

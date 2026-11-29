@@ -45,7 +45,7 @@ export function DiscardTokensModal({ tokens, onDiscard, onConfirm }: DiscardToke
         </ModalHeader>
 
         <div className="space-y-3 py-2">
-          <p className="text-center text-sm tabular-nums text-amber-200">
+          <p className="text-center text-sm tabular-nums text-gilt-bright">
             {total}/{GAME_CONSTANTS.PLAYER.MAX_TOKENS}
             {excess > 0 ? ` — return ${excess} more` : ' — ready'}
           </p>
@@ -60,10 +60,10 @@ export function DiscardTokensModal({ tokens, onDiscard, onConfirm }: DiscardToke
                   disabled={atLimit}
                   onClick={() => onDiscard(color)}
                   aria-label={`Return one ${color} token (${count} held)`}
-                  className="flex min-h-[48px] min-w-[48px] flex-col items-center gap-1 rounded-xl bg-white/5 px-2 py-2 ring-1 ring-white/10 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex min-h-[48px] min-w-[48px] flex-col items-center gap-1 rounded-xl bg-white/5 px-2 py-2 ring-1 ring-fg/10 transition hover:bg-fg/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <GemToken color={color} count={count} size="sm" />
-                  <span className="text-[10px] capitalize text-gray-400">Return</span>
+                  <span className="text-[10px] capitalize text-fg-muted">Return</span>
                 </button>
               );
             })}

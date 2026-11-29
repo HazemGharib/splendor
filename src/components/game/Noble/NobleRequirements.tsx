@@ -5,11 +5,11 @@ interface NobleRequirementsProps {
 }
 
 const gemColorsBackground: Record<string, string> = {
-  emerald: 'bg-green-500',
-  diamond: 'bg-gray-100',
-  sapphire: 'bg-blue-500',
-  onyx: 'bg-gray-500',
-  ruby: 'bg-red-500',
+  emerald: 'bg-gem-emerald',
+  diamond: 'bg-gem-diamond',
+  sapphire: 'bg-gem-sapphire',
+  onyx: 'bg-gem-onyx',
+  ruby: 'bg-gem-ruby',
 };
 const gemColorsRing: Record<string, string> = {
   emerald: 'ring-gem-emerald',
@@ -28,9 +28,9 @@ export function NobleRequirements({ requirements }: NobleRequirementsProps) {
         return (
           <div
             key={color}
-            className={cn(`flex items-center justify-between mx-1 px-2 py-1 h-8 rounded ${gemColorsRing[color]} ring-offset-gray-800 ring-2 ring-offset-1`, gemColorsBackground[color])}
+            className={cn(`flex items-center justify-between mx-1 px-2 py-1 h-8 rounded ${gemColorsRing[color]} ring-offset-raised ring-2 ring-offset-1`, gemColorsBackground[color])}
           >
-            <span className="text-black">{amount}</span>
+            <span className="text-ink font-bold tabular-nums">{amount}</span>
           </div>
         );
       })}

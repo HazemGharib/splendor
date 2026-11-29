@@ -56,7 +56,7 @@ export function CardMarket({
   return (
     <GamePanel
       title="Card Market"
-      icon={<CardStackIcon className="h-4 w-4 text-amber-400" />}
+      icon={<CardStackIcon className="h-4 w-4 text-gilt" />}
       className="min-w-0"
     >
       <div className="space-y-3 sm:space-y-4">

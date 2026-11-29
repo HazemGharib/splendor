@@ -61,7 +61,7 @@ export function GameMenuModal({ onNewGame }: GameMenuModalProps) {
         <ModalContent className="max-w-sm rounded-xl lg:max-w-md">
           <ModalHeader>
             <ModalTitle
-              className="text-3xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 text-transparent bg-clip-text"
+              className="text-3xl font-bold bg-gradient-to-r from-gilt-bright to-orange-400 text-transparent bg-clip-text"
               style={{ fontFamily: "'Press Gutenberg', Georgia, serif" }}
             >
               Menu
@@ -97,7 +97,7 @@ export function GameMenuModal({ onNewGame }: GameMenuModalProps) {
               Start a new game?
             </ModalTitle>
           </ModalHeader>
-          <p className="text-sm text-gray-300">
+          <p className="text-sm text-fg-muted">
             The current game will be lost. This cannot be undone.
           </p>
           <ModalFooter className="mt-4 flex flex-row gap-2 sm:justify-end">

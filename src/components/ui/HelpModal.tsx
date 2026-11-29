@@ -50,7 +50,7 @@ function HelpModalTileFrame({
   return (
     <div
       className={cn(
-        'shrink-0 overflow-hidden rounded-lg shadow-md ring-1 ring-white/10',
+        'shrink-0 overflow-hidden rounded-lg shadow-md ring-1 ring-fg/10',
         'h-[149px] w-[109px] sm:h-[188px] sm:w-[137px]',
         className
       )}
@@ -183,7 +183,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
             variant="ghost"
             size="icon"
             aria-label="Close help"
-            className="absolute right-2 top-2 text-gray-300 hover:text-white"
+            className="absolute right-2 top-2 text-fg-muted hover:text-white"
           >
             <CloseIcon className="h-5 w-5" />
           </Button>
@@ -199,7 +199,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
             How to Play{' '}
             <span
               className={cn(
-                'inline-block select-none bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-3xl font-bold text-transparent transition-all duration-700 sm:text-4xl lg:text-5xl',
+                'inline-block select-none bg-gradient-to-r from-gilt-bright to-orange-400 bg-clip-text text-3xl font-bold text-transparent transition-all duration-700 sm:text-4xl lg:text-5xl',
                 cardGlowActive && 'from-emerald-200 via-green-300 to-emerald-400',
                 nobleGlowActive && 'from-violet-200 via-purple-300 to-violet-400'
               )}
@@ -208,7 +208,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
               Splendor
             </span>
           </ModalTitle>
-          <ModalDescription className="text-gray-400">
+          <ModalDescription className="text-fg-muted">
             Official rules summary — one action per turn, then End Turn.
           </ModalDescription>
         </ModalHeader>
@@ -221,7 +221,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
             >
               Goal
             </h3>
-            <p className="text-gray-300">
+            <p className="text-fg-muted">
               Reach 15 prestige points. When anyone does, finish the current round so every player
               has the same number of turns. Highest prestige wins; ties go to fewest purchased
               development cards.
@@ -235,7 +235,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
             >
               Actions (one per turn)
             </h3>
-            <ul className="list-disc space-y-1.5 pl-5 text-gray-300">
+            <ul className="list-disc space-y-1.5 pl-5 text-fg-muted">
               <li>
                 Take 3 different gem tokens (if fewer than 3 colors remain in the bank, take all
                 remaining colors).
@@ -247,9 +247,9 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
               </li>
               <li>Purchase a card from the market or from your reserved cards.</li>
             </ul>
-            <p className="mt-2 text-gray-300">
-              Choose an action, then press <strong className="text-amber-200">End Turn</strong>. Use{' '}
-              <strong className="text-amber-200">Undo</strong> to clear your choice before ending.
+            <p className="mt-2 text-fg-muted">
+              Choose an action, then press <strong className="text-gilt-bright">End Turn</strong>. Use{' '}
+              <strong className="text-gilt-bright">Undo</strong> to clear your choice before ending.
             </p>
           </section>
 
@@ -260,7 +260,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
             >
               Gold
             </h3>
-            <p className="text-gray-300">
+            <p className="text-fg-muted">
               Gold is a wild token. You cannot take it from the bank directly — only by reserving a
               card. When buying, gold fills any shortfall after bonuses.
             </p>
@@ -274,11 +274,11 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
               >
                 Cards &amp; bonuses
               </h3>
-              <p className="text-gray-300">
+              <p className="text-fg-muted">
                 Each purchased card gives a permanent bonus that reduces future costs of that gem,
                 and may grant prestige.
               </p>
-              <p className="text-gray-300">
+              <p className="text-fg-muted">
                 Cost owed = printed cost minus your bonuses; pay the rest with tokens (gold as wild).
               </p>
             </div>
@@ -304,7 +304,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
                 >
                   Nobles
                 </h3>
-                <p className="text-gray-300">
+                <p className="text-fg-muted">
                   At the end of your turn, if your bonuses meet a noble&apos;s requirements, that
                   noble visits (+3 prestige). If several qualify, you choose one. Only one noble per
                   turn.
@@ -318,7 +318,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
                 >
                   Token limit
                 </h3>
-                <p className="text-gray-300">
+                <p className="text-fg-muted">
                   You may hold at most 10 tokens. You can take gems that go over 10; after End Turn
                   you must return tokens down to 10 before the next player.
                 </p>
@@ -331,7 +331,7 @@ export function HelpModal({ trigger, open: controlledOpen, onOpenChange }: HelpM
                 >
                   Reserved cards
                 </h3>
-                <p className="text-gray-300">
+                <p className="text-fg-muted">
                   You see your reserved cards face-up and may buy them on your turn. Other players
                   see them face-down (level still visible). Deck-reserved cards are secret until you
                   buy them.

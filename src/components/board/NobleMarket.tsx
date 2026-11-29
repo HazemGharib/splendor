@@ -20,7 +20,7 @@ function NobleChip({ noble }: { noble: Noble }) {
   const portraitUrl = getNoblePortrait(noble.id);
   return (
     <div
-      className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-purple-500/40 bg-purple-950/80 px-1.5 pr-2"
+      className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-gilt/35 bg-velvet/80 px-1.5 pr-2"
       title={`${noble.name} · ${noble.prestige} pts`}
     >
       <img
@@ -30,7 +30,7 @@ function NobleChip({ noble }: { noble: Noble }) {
         loading="eager"
         decoding="async"
       />
-      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-b from-amber-100 to-amber-300 text-[10px] font-bold text-gray-900">
+      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-b from-gilt-bright to-gilt text-[10px] font-bold text-ink">
         {noble.prestige}
       </span>
       <div className="scale-75 origin-left">
@@ -47,7 +47,7 @@ export function NobleMarket({ nobles, disabled }: NobleMarketProps) {
   return (
     <section
       className={cn(
-        'rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5 sm:px-3',
+        'rounded-xl border border-line-strong bg-velvet/40 px-2 py-1.5 sm:px-3',
         expanded && 'pb-2'
       )}
       aria-label="Nobles"
@@ -58,11 +58,11 @@ export function NobleMarket({ nobles, disabled }: NobleMarketProps) {
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
       >
-        <CrownIcon className="h-4 w-4 shrink-0 text-amber-400" />
-        <span className="text-xs font-bold uppercase tracking-[0.12em] text-gray-300">
+        <CrownIcon className="h-4 w-4 shrink-0 text-gilt" />
+        <span className="text-xs font-bold uppercase tracking-[0.12em] text-fg">
           Nobles
         </span>
-        <span className="text-xs text-gray-500">({nobles.length})</span>
+        <span className="text-xs text-fg-muted">({nobles.length})</span>
         {!expanded && (
           <div className="ml-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
             {nobles.map((noble) => (
@@ -70,7 +70,7 @@ export function NobleMarket({ nobles, disabled }: NobleMarketProps) {
             ))}
           </div>
         )}
-        <span className="ml-auto shrink-0 text-gray-500" aria-hidden>
+        <span className="ml-auto shrink-0 text-fg-muted" aria-hidden>
           {expanded ? '▴' : '▾'}
         </span>
       </button>

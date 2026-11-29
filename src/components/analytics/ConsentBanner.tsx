@@ -26,15 +26,15 @@ export function ConsentBanner() {
   return (
     <>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center p-2 sm:p-3">
-        <div className="pointer-events-auto w-full max-w-lg rounded-xl border border-white/15 bg-gray-900/95 p-3 shadow-xl shadow-black/40 backdrop-blur sm:p-4">
+        <div className="pointer-events-auto w-full max-w-lg rounded-xl border border-line bg-raised/95 p-3 shadow-xl shadow-black/40 backdrop-blur sm:p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-xs sm:text-sm text-gray-200">
+              <p className="text-xs sm:text-sm text-fg">
                 We collect anonymous usage data to help us improve the game.
               </p>
               <button
                 type="button"
-                className="mt-1.5 text-[11px] sm:text-xs text-gray-300 hover:text-white underline underline-offset-2"
+                className="mt-1.5 text-[11px] sm:text-xs text-fg-muted hover:text-white underline underline-offset-2"
                 onClick={() => setDetailsOpen(true)}
               >
                 Learn more
@@ -44,7 +44,7 @@ export function ConsentBanner() {
             <div className="flex shrink-0 gap-2">
               <button
                 type="button"
-                className="rounded-md px-3 py-2 text-xs sm:text-sm font-semibold bg-gray-700 text-white hover:bg-gray-600 min-h-[44px]"
+                className="rounded-md px-3 py-2 text-xs sm:text-sm font-semibold bg-surface-2 text-white hover:bg-surface min-h-[44px]"
                 onClick={() => {
                   rejectAnalyticsConsent();
                   setConsent('rejected');
@@ -54,7 +54,7 @@ export function ConsentBanner() {
               </button>
               <button
                 type="button"
-                className="rounded-md px-3 py-2 text-xs sm:text-sm font-semibold bg-amber-600 text-white hover:bg-amber-500 min-h-[44px]"
+                className="rounded-md px-3 py-2 text-xs sm:text-sm font-semibold bg-gilt text-white hover:bg-gilt min-h-[44px]"
                 onClick={() => {
                   acceptAnalyticsConsent();
                   setConsent('accepted');
@@ -78,13 +78,13 @@ export function ConsentBanner() {
             </ModalTitle>
           </ModalHeader>
 
-          <div className="space-y-3 text-xs sm:text-sm text-gray-200">
+          <div className="space-y-3 text-xs sm:text-sm text-fg">
             <p>
               We collect anonymous usage data, approximate IP-based location, and device/browser
               information.
             </p>
             <p>We do not collect personal information or precise GPS location.</p>
-            <p className="text-gray-400">
+            <p className="text-fg-muted">
               Accept to enable analytics, or reject to keep analytics disabled.
             </p>
 
@@ -92,7 +92,7 @@ export function ConsentBanner() {
               <ModalClose asChild>
                 <button
                   type="button"
-                  className="rounded-md px-3 py-2 text-xs sm:text-sm font-semibold bg-gray-800 text-white hover:bg-gray-700"
+                  className="rounded-md px-3 py-2 text-xs sm:text-sm font-semibold bg-raised text-white hover:bg-surface-2"
                 >
                   Close
                 </button>

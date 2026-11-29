@@ -3,29 +3,29 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../utils/cn';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center rounded-lg text-sm font-medium transition-[background-color,box-shadow,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] touch-manipulation',
+  'inline-flex items-center justify-center rounded-lg text-sm font-medium transition-[background-color,box-shadow,transform] duration-base ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt-bright/80 focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] touch-manipulation',
   {
     variants: {
       variant: {
         theme:
-          'bg-gradient-to-b from-amber-500 to-amber-600 text-white shadow-md shadow-amber-900/40 hover:from-amber-400 hover:to-amber-600 active:from-amber-600 active:to-amber-700',
+          'bg-gradient-to-b from-gilt-bright to-gilt text-ink shadow-md shadow-black/40 hover:brightness-110 active:brightness-95 font-label tracking-wide',
         themeOutline:
-          'border border-amber-500/60 bg-transparent text-white hover:bg-amber-500/15 active:bg-amber-500/25',
-        themeGhost: 'text-white hover:bg-amber-500/15 active:bg-amber-500/25',
+          'border border-gilt/60 bg-transparent text-parch hover:bg-gilt/15 active:bg-gilt/25',
+        themeGhost: 'text-parch hover:bg-gilt/15 active:bg-gilt/25',
         accent:
-          'bg-gradient-to-b from-green-500 to-green-600 text-white shadow-md shadow-green-900/40 hover:from-green-400 hover:to-green-600 active:from-green-600 active:to-green-700',
+          'bg-gradient-to-b from-success to-success/80 text-fg shadow-md shadow-black/40 hover:brightness-110 active:brightness-95',
         accentOutline:
-          'border border-green-500/60 bg-transparent text-white hover:bg-green-500/15 active:bg-green-500/25',
-        accentGhost: 'text-white hover:bg-green-500/15 active:bg-green-500/25',
+          'border border-success/60 bg-transparent text-fg hover:bg-success/15 active:bg-success/25',
+        accentGhost: 'text-fg hover:bg-success/15 active:bg-success/25',
         default:
-          'bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-md shadow-blue-900/40 hover:from-blue-400 hover:to-blue-600 active:from-blue-600 active:to-blue-700',
+          'bg-gradient-to-b from-surface-2 to-raised text-fg shadow-md shadow-black/40 border border-line hover:border-line-strong active:brightness-95',
         secondary:
-          'border border-white/10 bg-white/[0.06] text-white hover:bg-white/[0.12] active:bg-white/[0.16]',
+          'border border-line bg-fg/[0.06] text-fg hover:bg-fg/[0.12] active:bg-fg/[0.16]',
         outline:
-          'border border-white/15 bg-transparent text-white hover:bg-white/[0.08] active:bg-white/[0.12]',
-        ghost: 'text-gray-300 hover:bg-white/[0.08] hover:text-white active:bg-white/[0.12]',
+          'border border-line bg-transparent text-fg hover:bg-fg/[0.08] active:bg-fg/[0.12]',
+        ghost: 'text-fg-muted hover:bg-fg/[0.08] hover:text-fg active:bg-fg/[0.12]',
         destructive:
-          'bg-gradient-to-b from-red-500 to-red-600 text-white shadow-md shadow-red-900/40 hover:from-red-400 hover:to-red-600 active:from-red-600 active:to-red-700',
+          'bg-gradient-to-b from-danger to-danger/80 text-fg shadow-md shadow-black/40 hover:brightness-110 active:brightness-95',
       },
       size: {
         default: 'h-10 sm:h-10 px-4 py-2 min-h-[44px] sm:min-h-[40px]',

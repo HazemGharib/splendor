@@ -1,19 +1,19 @@
 import { useId } from 'react';
 import { cn } from '../../../utils/cn';
-
-const levelColors = {
-  1: 'border-green-700 bg-green-900',
-  2: 'border-blue-700 bg-blue-900',
-  3: 'border-purple-700 bg-purple-900',
-};
+import {
+  LEVEL_ROMAN,
+  levelDeckClasses,
+  levelMetalText,
+  type CardLevel,
+} from '../../../utils/levelStyles';
 
 /**
  * Renaissance-style card back: engraved frame with corner flourishes,
  * a central jeweled medallion holding a Florentine fleur-de-lis (giglio),
  * scrollwork above and below, and level pips along the bottom.
- * Drawn in white at varying opacities so it works on every level color.
+ * Drawn in white at varying opacities so it works on every metal frame.
  */
-function MiniCardBackArt({ level }: { level: 1 | 2 | 3 }) {
+function MiniCardBackArt({ level }: { level: CardLevel }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '') || '0';
   const shineId = `gemGradL${level}_${uid}`;
   const shineFillUrl = `url('#${shineId}')`;
@@ -105,26 +105,19 @@ function MiniCardBackArt({ level }: { level: 1 | 2 | 3 }) {
       <circle cx="8.5" cy="31" r="1" fill="white" fillOpacity={0.28} />
       <circle cx="35.5" cy="31" r="1" fill="white" fillOpacity={0.28} />
 
-      {/* Fleur-de-lis */}
-      <g fill="white" fillOpacity={0.26} stroke="white" strokeOpacity={0.38} strokeWidth="0.5" strokeLinejoin="round">
-        {/* Central petal */}
-        <path d="M22 21.5C19.9 24.8 19.7 28.4 22 31.8C24.3 28.4 24.1 24.8 22 21.5Z" />
-        {/* Side petals curling outward */}
-        <path d="M20.6 31.6C17.6 31.4 15.4 29.4 15.3 26.6C13.6 28.8 14.3 32.2 17 33.4C18.3 34 19.8 34 20.6 33.7Z" />
-        <path d="M23.4 31.6C26.4 31.4 28.6 29.4 28.7 26.6C30.4 28.8 29.7 32.2 27 33.4C25.7 34 24.2 34 23.4 33.7Z" />
-        {/* Binding band */}
-        <rect x="18.2" y="34.8" width="7.6" height="1.8" rx="0.9" />
-        {/* Lower tail */}
-        <path d="M22 37.4C20.9 38.9 20.9 40.4 22 41.8C23.1 40.4 23.1 38.9 22 37.4Z" />
-      </g>
-      <path
-        d="M19.6 37.4C18.2 38.6 18.1 40.2 19.4 41.2M24.4 37.4C25.8 38.6 25.9 40.2 24.6 41.2"
-        stroke="white"
-        strokeOpacity={0.3}
-        strokeWidth="0.55"
-        fill="none"
-        strokeLinecap="round"
-      />
+      {/* Central Roman numeral */}
+      <text
+        x="22"
+        y="34.5"
+        textAnchor="middle"
+        fill="white"
+        fillOpacity={0.42}
+        fontSize="11"
+        fontFamily="Cinzel, Georgia, serif"
+        fontWeight="700"
+      >
+        {LEVEL_ROMAN[level]}
+      </text>
 
       {/* Level pips */}
       {pipOffsets.map((dx) => (
@@ -148,7 +141,7 @@ export function MiniDeckPile({
   onReserveBlind,
   disabled,
 }: {
-  level: 1 | 2 | 3;
+  level: CardLevel;
   count: number;
   onReserveBlind?: () => void;
   disabled?: boolean;
@@ -163,26 +156,26 @@ export function MiniDeckPile({
       <div
         className={cn(
           'absolute inset-0 translate-x-1 translate-y-1 rounded-md border-2 opacity-35',
-          levelColors[level]
+          levelDeckClasses[level]
         )}
         aria-hidden
       />
       <div
         className={cn(
           'relative flex h-full w-full items-center justify-center rounded-md border-2 shadow-md',
-          levelColors[level]
+          levelDeckClasses[level]
         )}
       >
         <MiniCardBackArt level={level} />
       </div>
       <span
-        className="absolute -bottom-1 -right-1 min-w-[1.35rem] rounded-full border border-white/25 bg-gray-950 px-1 py-0.5 text-center text-[10px] font-bold tabular-nums text-white shadow-sm"
+        className="absolute -bottom-1 -right-1 min-w-[1.35rem] rounded-full border border-line-strong bg-bg px-1 py-0.5 text-center text-[10px] font-bold tabular-nums text-fg shadow-sm"
         aria-label={`${count} in deck`}
       >
         {count}
       </span>
       {canReserve && (
-        <span className="absolute -left-1 -top-1 rounded bg-amber-500/95 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gray-950 shadow">
+        <span className="absolute -left-1 -top-1 rounded bg-gilt px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide text-ink shadow">
           Reserve
         </span>
       )}
@@ -198,7 +191,7 @@ export function MiniDeckPile({
         aria-label={title}
         className={cn(
           'relative flex h-[72px] w-[52px] flex-shrink-0 touch-manipulation rounded-md',
-          'ring-offset-2 ring-offset-[#070a12] transition hover:ring-2 hover:ring-amber-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400'
+          'ring-offset-2 ring-offset-bg transition hover:ring-2 hover:ring-gilt-bright/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt-bright'
         )}
       >
         {inner}
@@ -217,7 +210,7 @@ export function MiniDeckPile({
 }
 
 interface DeckPileProps {
-  level: 1 | 2 | 3;
+  level: CardLevel;
   count: number;
   onReserveBlind?: () => void;
   disabled?: boolean;
@@ -229,21 +222,24 @@ export function DeckPile({ level, count, onReserveBlind, disabled }: DeckPilePro
       className={cn(
         'w-32 h-44 rounded-lg border-4 p-3 flex flex-col items-center justify-center',
         'transition-transform',
-        levelColors[level],
+        levelDeckClasses[level],
         onReserveBlind && !disabled && count > 0 && 'hover:scale-105 cursor-pointer',
         (disabled || count === 0) && 'opacity-50 cursor-not-allowed'
       )}
       onClick={!disabled && onReserveBlind && count > 0 ? onReserveBlind : undefined}
     >
-      <div className="text-4xl font-bold text-white mb-2">{count}</div>
-      <div className="text-xs text-gray-300">Level {level} Deck</div>
+      <div className={cn('mb-1 font-label text-3xl font-bold', levelMetalText[level])}>
+        {LEVEL_ROMAN[level]}
+      </div>
+      <div className="text-4xl font-bold text-fg mb-2 tabular-nums">{count}</div>
+      <div className="text-xs text-fg-muted">Level {LEVEL_ROMAN[level]} Deck</div>
       {onReserveBlind && count > 0 && !disabled && (
         <button
           onClick={(e) => {
             e.stopPropagation();
             onReserveBlind();
           }}
-          className="mt-2 text-xs bg-gray-700 hover:bg-gray-600 px-2 py-1 rounded"
+          className="mt-2 text-xs bg-raised hover:bg-surface-2 px-2 py-1 rounded text-fg"
         >
           Reserve
         </button>

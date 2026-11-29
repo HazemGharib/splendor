@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useGameStore } from '../../../src/store/gameStore';
-import { GamePhase } from '../../../src/models/GameState';
+import { useGameStore } from '../../src/store/gameStore';
+import { GamePhase } from '../../src/models/GameState';
 
 describe('Game Initialization', () => {
   beforeEach(() => {

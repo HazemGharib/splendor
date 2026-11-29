@@ -31,12 +31,12 @@ export function NobleVisitAnnouncement() {
         className="relative z-[1] flex flex-col items-center gap-4 max-w-[min(100%,22rem)] noble-visit-announcement-enter"
       >
         <div className="text-center">
-          <p className="text-amber-200/95 text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase mb-1">
+          <p className="text-gilt-bright/95 text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase mb-1">
             Noble visit
           </p>
           <p className="text-white text-lg sm:text-xl font-bold drop-shadow-lg">{who}</p>
         </div>
-        <div className="shadow-2xl shadow-purple-900/70 rounded-xl ring-2 ring-amber-400/40 ring-offset-4 ring-offset-transparent">
+        <div className="shadow-2xl shadow-purple-900/70 rounded-xl ring-2 ring-gilt-bright/40 ring-offset-4 ring-offset-transparent">
           <NobleTile noble={noble} />
         </div>
       </div>
