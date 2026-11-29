@@ -463,7 +463,7 @@ export function GameBoard() {
         </section>
       )}
 
-      <div className="mx-auto max-w-[2000px] px-safe p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
+      <div className="mx-auto max-w-[2000px] px-safe p-2 pb-[calc(var(--action-bar-height,9.5rem)+3rem)] sm:p-4 sm:pb-[calc(var(--action-bar-height,9.5rem)+3rem)] lg:p-6 lg:pb-[calc(var(--action-bar-height,9.5rem)+3rem)]">
         <div className="mb-2" data-ee-dim>
           <NobleMarket
             nobles={nobles}

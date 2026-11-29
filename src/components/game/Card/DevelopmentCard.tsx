@@ -22,6 +22,8 @@ interface DevelopmentCardProps {
   animationType?: CardAnimationType | null;
   isAnimating?: boolean;
   isNew?: boolean;
+  /** Disable unaffordable dimming while visual easter eggs are active. */
+  suppressUnaffordableDim?: boolean;
   /**
    * Compact mobile market layout (~71px at 360px viewport).
    * Bonus sits top-left; costs use a reserved 2-col plate — no overlap/clip.
@@ -51,11 +53,13 @@ export function DevelopmentCardComponent({
   animationType,
   isAnimating = false,
   isNew = false,
+  suppressUnaffordableDim = false,
   compact = false,
 }: DevelopmentCardProps) {
   const backgroundUrl = getCardBackground(card.level, card.bonus);
   const isInteractive = Boolean((onOpenMenu || onClick) && !disabled && !isAnimating);
   const showAffordableHint = isInteractive && affordable && !selected;
+  const showUnaffordableDim = !affordable && !selected && !suppressUnaffordableDim;
 
   const activate = (el: HTMLElement) => {
     if (onOpenMenu) onOpenMenu(el);
@@ -81,7 +85,7 @@ export function DevelopmentCardComponent({
         isInteractive && !compact && levelHoverGlow[card.level],
         showAffordableHint && 'card-affordable shadow-affordable',
         selected && 'ring-2 ring-gilt-bright shadow-lg shadow-gilt/30 scale-[1.02]',
-        !affordable && !isInteractive && !disabled && 'opacity-75 saturate-[0.85]',
+        showUnaffordableDim && 'card-unaffordable-dim',
         disabled && !selected && 'opacity-50 cursor-not-allowed',
         !isInteractive && !disabled && !selected && 'opacity-90',
         isNew && !isAnimating && 'card-enter',
@@ -115,21 +119,30 @@ export function DevelopmentCardComponent({
           : undefined
       }
     >
-      <img
-        src={backgroundUrl}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover"
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-      />
-
-      {showAffordableHint && (
-        <div
-          className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-br from-gilt-bright/15 via-transparent to-gilt/10"
-          aria-hidden
+      <div
+        data-card-art-layer
+        className={cn(
+          'absolute inset-0',
+          showUnaffordableDim &&
+            'grayscale transition-[filter] duration-200 motion-reduce:transition-none'
+        )}
+      >
+        <img
+          src={backgroundUrl}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          draggable={false}
+          loading="lazy"
+          decoding="async"
         />
-      )}
+
+        {showAffordableHint && (
+          <div
+            className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-br from-gilt-bright/15 via-transparent to-gilt/10"
+            aria-hidden
+          />
+        )}
+      </div>
 
       {showAffordableHint && !compact && <AffordableSeal />}
 

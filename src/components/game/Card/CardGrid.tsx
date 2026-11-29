@@ -169,6 +169,7 @@ export function CardGrid({
             card={card}
             compact={useCompactCards}
             affordable={canAfford}
+                    suppressUnaffordableDim={mosaicPlaying}
             onOpenMenu={
               !disabled && !isAnimating && !mosaicPlaying && playerTokens && playerBonuses
                 ? (el) => openMenu(card.id, el)
