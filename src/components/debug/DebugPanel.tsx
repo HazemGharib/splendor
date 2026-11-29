@@ -353,7 +353,7 @@ export function DebugPanel() {
               <div className="max-h-[min(52vh,420px)] w-full max-w-sm overflow-y-auto rounded-xl border border-gilt-bright/40 bg-gradient-to-b from-amber-950/95 to-yellow-900/50 p-4 shadow-2xl sm:p-5">
                 <p
                   id="debug-cheese-title"
-                  className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-gilt-bright mb-3"
+                  className="text-[12px] font-bold uppercase tracking-[0.2em] text-gilt-bright mb-3"
                 >
                   Officially unofficial congrats
                 </p>

@@ -69,7 +69,7 @@ export function DevelopmentCardComponent({
         'relative touch-manipulation overflow-hidden',
         /* parchment frame (~6px) with 1px gilt edge */
         'border border-gilt bg-parch p-[6px]',
-        'shadow-lg shadow-black/40',
+        showAffordableHint ? 'shadow-affordable' : 'shadow-lg shadow-black/40',
         'transition-[transform,box-shadow,opacity] duration-base ease-out',
         compact
           ? 'flex h-auto w-full min-h-[9.25rem] flex-col rounded-lg aspect-[10/16]'
@@ -78,7 +78,7 @@ export function DevelopmentCardComponent({
           (compact
             ? 'cursor-pointer active:scale-[0.98]'
             : 'cursor-pointer hover:scale-[1.03] hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] active:translate-y-0'),
-        showAffordableHint && 'card-affordable shadow-affordable',
+        showAffordableHint && 'card-affordable',
         selected && 'ring-2 ring-gilt-bright shadow-lg shadow-gilt/30 scale-[1.02]',
         /* Not heavily dimmed when unaffordable */
         !affordable && !selected && 'opacity-[0.92] saturate-[0.92]',
@@ -132,7 +132,7 @@ export function DevelopmentCardComponent({
 
         {showAffordableHint && (
           <div
-            className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-br from-gilt-bright/12 via-transparent to-gilt/8"
+            className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-br from-gilt-bright/10 via-transparent to-gilt/5"
             aria-hidden
           />
         )}

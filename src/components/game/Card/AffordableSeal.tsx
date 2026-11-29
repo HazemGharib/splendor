@@ -18,8 +18,8 @@ export function AffordableSeal({ className, size = 'md' }: AffordableSealProps) 
         'bg-[radial-gradient(circle_at_35%_30%,#f6e09a_0%,#e0b955_45%,#b8892e_100%)]',
         'shadow-[0_0_0_1.5px_#5a4012,0_1px_3px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.5)]',
         size === 'md'
-          ? 'right-2 top-2 h-6 w-6 text-[13px] leading-none'
-          : 'right-1 top-1 h-[16px] w-[16px] text-[9px] leading-none',
+          ? 'right-2 top-11 h-6 w-6 text-[13px] leading-none'
+          : 'right-1 top-7 h-[16px] w-[16px] text-[9px] leading-none',
         className
       )}
       aria-hidden

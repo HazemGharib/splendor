@@ -31,7 +31,7 @@ export function CardCost({ cost, showDiscount, discount, compact = false }: Card
           <div
             key={color}
             className={cn(
-              'flex items-center font-extrabold tabular-nums text-white',
+              'flex items-center font-bold tabular-nums text-white',
               compact
                 ? 'min-w-0 gap-0.5 text-[12px] leading-none'
                 : 'gap-0.5 text-sm leading-none md:gap-1'

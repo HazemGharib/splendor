@@ -352,6 +352,7 @@ export function GameBoard() {
                 ? 'animate-[pulse_2.8s_ease-in-out_infinite] text-gilt-bright drop-shadow-[0_0_14px_rgba(232,198,106,0.55)]'
                 : 'bg-gradient-to-b from-parch via-gilt-bright to-gilt bg-clip-text text-transparent'
             }`}
+            style={{ fontSynthesis: 'none' }}
             onClick={handleSplendorTitleTap}
           >
             Splendor

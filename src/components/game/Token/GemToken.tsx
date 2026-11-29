@@ -163,7 +163,7 @@ export function GemToken({
             />
           )}
           {colorblindMode && (
-            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
               {gemLabels[color]}
             </span>
           )}

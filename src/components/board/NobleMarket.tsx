@@ -30,7 +30,7 @@ function NobleChip({ noble }: { noble: Noble }) {
         loading="eager"
         decoding="async"
       />
-      <span className="flex h-5 min-w-5 items-center justify-center rounded-sm border border-gilt/40 bg-velvet px-1 font-display text-[11px] font-semibold tabular-nums text-gilt-bright">
+      <span className="flex h-5 min-w-5 items-center justify-center rounded-sm border border-gilt/40 bg-velvet px-1 font-display text-[13px] font-semibold tabular-nums text-gilt-bright">
         {noble.prestige}
       </span>
       <div className="scale-75 origin-left">
