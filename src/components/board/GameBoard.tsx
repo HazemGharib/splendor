@@ -374,7 +374,7 @@ export function GameBoard() {
         )}
 
         {currentPlayer && (
-          <div className="sticky top-0 z-30 -mx-2 mb-2 bg-bg/85 px-2 py-1.5 backdrop-blur-md sm:hidden">
+          <div className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 -mx-2 mb-2 border-b px-2 py-1.5 sm:hidden">
             <TurnIndicator
               compact
               currentPlayer={currentPlayer}
@@ -390,7 +390,7 @@ export function GameBoard() {
         )}
 
         {currentPlayer && (
-          <div className="sticky top-0 z-30 -mx-4 mb-2 hidden bg-bg/85 px-4 py-2 backdrop-blur-md sm:block lg:-mx-6 lg:px-6">
+          <div className="tool-bar-glass tool-bar-glass-top sticky top-0 z-30 -mx-4 mb-2 hidden border-b px-4 py-2 sm:block lg:-mx-6 lg:px-6">
             <TurnIndicator
               currentPlayer={currentPlayer}
               hasPerformedAction={hasPerformedAction}

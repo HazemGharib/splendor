@@ -143,13 +143,13 @@ export function DevelopmentCardComponent({
 
           <div className="min-h-[0.5rem] flex-1" aria-hidden />
 
-          {/* Fixed cost plate — 2-col grid, never overlapped by bonus */}
-          <div className="shrink-0 rounded bg-gradient-to-t from-black/90 via-black/70 to-transparent px-0.5 pb-0.5 pt-1">
+          {/* Soft bottom gradient (no dark cost box) + 2-col costs */}
+          <div className="shrink-0 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-0.5 pb-0.5 pt-3">
             <div className="min-h-[3.4rem]">
               <CardCost cost={card.cost} compact />
             </div>
             {selected && selectedAction && (
-              <p className="mt-0.5 text-[8px] font-semibold uppercase leading-tight tracking-wide text-gilt-bright">
+              <p className="mt-0.5 text-[10px] font-semibold uppercase leading-tight tracking-wide text-gilt-bright drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                 {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}
               </p>
             )}
@@ -166,13 +166,13 @@ export function DevelopmentCardComponent({
             <CardBonus bonus={card.bonus} size="md" />
           </div>
 
-          <div className="-m-3 mt-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-4">
+          <div className="-m-3 mt-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-2 pt-6">
             <div className="flex min-h-[52px] items-end">
               <CardCost cost={card.cost} />
             </div>
 
             {selected && selectedAction && (
-              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-gilt-bright">
+              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-gilt-bright drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                 {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}
               </p>
             )}

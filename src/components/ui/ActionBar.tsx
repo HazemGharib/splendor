@@ -271,7 +271,7 @@ export function ActionBar({
   return (
     <div
       id="action-bar"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-gilt/40 bg-bg/95 pb-safe backdrop-blur-md shadow-[0_-8px_24px_rgba(0,0,0,0.5)]"
+      className="tool-bar-glass fixed inset-x-0 bottom-0 z-40 border-t pb-safe"
       role="region"
       aria-label="Action bar"
     >

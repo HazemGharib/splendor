@@ -66,7 +66,7 @@ function GoldCoin({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'rounded-full border border-gilt-bright/80 bg-gradient-to-br from-gilt-bright via-gilt to-goldm-deep',
+        'rounded-full border border-yellow-400/80 bg-gradient-to-br from-yellow-300 via-yellow-500 to-yellow-700',
         'shadow-[inset_0_1px_2px_rgba(255,255,255,0.6),inset_0_-1px_2px_rgba(0,0,0,0.4)]',
         className
       )}
@@ -364,7 +364,7 @@ export function TurnIndicator({
         defaultExpanded={false}
         label={`${currentPlayer.color} player details`}
       >
-        <div className={cn('glass-panel flex flex-col gap-1.5 rounded-xl px-3 py-2', className)}>
+        <div className={cn('flex flex-col gap-1.5 rounded-xl px-1 py-0.5 sm:px-2', className)}>
           <CollapsibleHeader className="-mx-1.5 -my-1 flex-col items-stretch gap-1.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-white/[0.04] active:bg-white/[0.07]">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -425,7 +425,7 @@ export function TurnIndicator({
       defaultExpanded={false}
       label={`${playerDisplayName(currentPlayer.color, currentPlayer.isAI)} details`}
     >
-      <div className={cn('glass-panel flex flex-col gap-2 rounded-xl p-3 sm:p-4', className)}>
+      <div className={cn('flex flex-col gap-2 rounded-xl px-1 py-0.5 sm:px-2 sm:py-1', className)}>
         <CollapsibleHeader className="-mx-1.5 -my-1 flex-col items-stretch gap-3 rounded-lg px-1.5 py-1 transition-colors hover:bg-white/[0.04] active:bg-white/[0.07] lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center justify-between gap-3 lg:justify-start">
             <div className="flex items-center gap-3">
