@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { DevelopmentCard } from '../../../models/Card';
 import type { BonusInventory } from '../../../models/Player';
 import { GemIllustration, type GemKind } from '../Gem/GemIllustration';
@@ -31,7 +32,8 @@ function capitalizeGem(color: string): string {
 
 /**
  * Market card action picker — popover on desktop, bottom sheet on mobile.
- * Buy / Reserve are explicit; pending End Turn still commits the choice.
+ * Portaled to document.body so `position: fixed` is not trapped by
+ * transformed / backdrop-filtered ancestors (card scale, glass panels).
  */
 export function CardActionSheet({
   card,
@@ -52,9 +54,9 @@ export function CardActionSheet({
 
   useEffect(() => {
     if (!open) return;
-    const focusTarget = canAfford ? buyRef.current : panelRef.current?.querySelector<HTMLElement>(
-      'button:not([disabled])'
-    );
+    const focusTarget = canAfford
+      ? buyRef.current
+      : panelRef.current?.querySelector<HTMLElement>('button:not([disabled])');
     focusTarget?.focus();
 
     const onKey = (e: KeyboardEvent) => {
@@ -70,23 +72,18 @@ export function CardActionSheet({
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
-    // Only lock scroll on mobile sheet
-    const mq = window.matchMedia('(max-width: 767px)');
-    if (mq.matches) document.body.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const shortfallLine =
     totalNeed > 0 ? (
       <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-fg-muted">
-        <span>
-          Need {totalNeed} more
-          {totalNeed === 1 ? '' : ''}
-        </span>
+        <span>Need {totalNeed} more</span>
         {shortfall.map(({ color, need }) => (
           <span
             key={color}
@@ -121,9 +118,7 @@ export function CardActionSheet({
             <p className="text-xs text-gilt-bright tabular-nums">{card.prestige} prestige</p>
           )}
           {!canAfford && shortfallLine}
-          {canAfford && (
-            <p className="mt-1 text-sm text-hint">You can afford this card</p>
-          )}
+          {canAfford && <p className="mt-1 text-sm text-hint">You can afford this card</p>}
         </div>
         <button
           type="button"
@@ -180,11 +175,10 @@ export function CardActionSheet({
     </div>
   );
 
-  // Mobile bottom sheet
-  return (
+  const overlay = (
     <>
-      {/* Mobile */}
-      <div className="fixed inset-0 z-50 md:hidden" role="presentation">
+      {/* Mobile bottom sheet — covers action bar (z-50 > z-40) */}
+      <div className="fixed inset-0 z-[60] md:hidden" role="presentation">
         <button
           type="button"
           className="absolute inset-0 bg-scrim/70"
@@ -197,7 +191,7 @@ export function CardActionSheet({
       </div>
 
       {/* Desktop popover */}
-      <div className="fixed inset-0 z-50 hidden md:block" role="presentation">
+      <div className="fixed inset-0 z-[60] hidden md:block" role="presentation">
         <button
           type="button"
           className="absolute inset-0 bg-transparent"
@@ -225,4 +219,6 @@ export function CardActionSheet({
       </div>
     </>
   );
+
+  return createPortal(overlay, document.body);
 }

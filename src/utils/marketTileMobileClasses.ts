@@ -5,10 +5,11 @@
  * (scale ≈ 0.52 → ~91px wide), with gentle horizontal scroll if needed.
  */
 export const MOBILE_MARKET_SLOT_CLASS =
-  'flex flex-shrink-0 justify-center items-start max-md:w-[min(5.75rem,calc((100vw-2.5rem)/4))] md:min-h-[15rem] md:overflow-visible lg:min-h-0';
+  'flex flex-shrink-0 justify-center items-start max-md:w-[calc((100vw-2.75rem)/4)] md:min-h-[15rem] md:overflow-visible lg:min-h-0';
 
+/** 176px card → ~88px on 390px (4-up). Negative margin collapses unused scaled space. */
 export const MOBILE_MARKET_SCALE_CLASS =
-  'origin-top max-md:scale-[0.52] max-md:mb-[-7.2rem] md:scale-100 md:mb-0';
+  'origin-top max-md:scale-[0.48] max-md:mb-[-7.8rem] md:scale-100 md:mb-0';
 
 /** Row wrapper: horizontal strip on mobile, grid/flex on larger breakpoints. */
 export const MOBILE_MARKET_ROW_CLASS =
