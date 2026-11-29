@@ -10,6 +10,7 @@ import { GemIllustration, type GemKind } from '../game/Gem/GemIllustration';
 import { Button } from '../design-system/Button';
 import { cn } from '../../utils/cn';
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion';
+import { handleActionBarKeydown } from '../../utils/actionBarKeyboard';
 
 interface ActionBarProps {
   supply: TokenSupply;
@@ -249,14 +250,13 @@ export function ActionBar({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && canEndTurn && !disabled) {
-        e.preventDefault();
-        onEndTurn();
-      } else if ((e.key === 'Escape' || e.key === 'z' || e.key === 'Z') && canUndo && !disabled) {
-        if (e.key === 'z' && (e.metaKey || e.ctrlKey)) return;
-        e.preventDefault();
-        handleUndo();
-      }
+      handleActionBarKeydown(e, {
+        canEndTurn,
+        canUndo,
+        disabled,
+        onEndTurn,
+        onUndo: handleUndo,
+      });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

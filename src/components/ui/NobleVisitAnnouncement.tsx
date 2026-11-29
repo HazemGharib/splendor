@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useGameStore } from '../../store/gameStore';
+import { playerDisplayName } from '../../models/Player';
 import { NobleTile } from '../game/Noble/NobleTile';
 
 const DISPLAY_MS = 5000;
@@ -17,7 +18,7 @@ export function NobleVisitAnnouncement() {
   if (!nobleVisitAnnouncement) return null;
 
   const { noble, playerColor, isAI, at } = nobleVisitAnnouncement;
-  const who = `${playerColor.charAt(0).toUpperCase()}${playerColor.slice(1)}${isAI ? ' (AI)' : ''} Player`;
+  const who = playerDisplayName(playerColor, isAI);
 
   return (
     <div

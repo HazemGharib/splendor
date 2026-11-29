@@ -22,6 +22,11 @@ interface DevelopmentCardProps {
   animationType?: CardAnimationType | null;
   isAnimating?: boolean;
   isNew?: boolean;
+  /**
+   * Real compact layout (readable 11–12px cost numerals). Used on mobile
+   * market rows instead of CSS scale transforms.
+   */
+  compact?: boolean;
 }
 
 const levelHoverGlow = {
@@ -46,6 +51,7 @@ export function DevelopmentCardComponent({
   animationType,
   isAnimating = false,
   isNew = false,
+  compact = false,
 }: DevelopmentCardProps) {
   const backgroundUrl = getCardBackground(card.level, card.bonus);
   const isInteractive = Boolean((onOpenMenu || onClick) && !disabled && !isAnimating);
@@ -59,13 +65,18 @@ export function DevelopmentCardComponent({
   return (
     <div
       className={cn(
-        'relative w-44 h-60 rounded-xl border-2 overflow-hidden touch-manipulation',
+        'relative overflow-hidden touch-manipulation border-2',
         'shadow-lg shadow-black/40 ring-1 ring-fg/10',
         'transition-[transform,box-shadow,opacity] duration-base ease-out',
         levelFrameClasses[card.level],
+        compact
+          ? 'aspect-[11/15] h-auto w-full rounded-lg'
+          : 'h-60 w-44 rounded-xl',
         isInteractive &&
-          'cursor-pointer hover:scale-[1.03] hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] active:translate-y-0',
-        isInteractive && levelHoverGlow[card.level],
+          (compact
+            ? 'cursor-pointer active:scale-[0.98]'
+            : 'cursor-pointer hover:scale-[1.03] hover:-translate-y-1 hover:shadow-xl active:scale-[0.98] active:translate-y-0'),
+        isInteractive && !compact && levelHoverGlow[card.level],
         showAffordableHint && 'card-affordable shadow-affordable',
         selected && 'ring-2 ring-gilt-bright shadow-lg shadow-gilt/30 scale-[1.02]',
         !affordable && !isInteractive && !disabled && 'opacity-75 saturate-[0.85]',
@@ -105,7 +116,7 @@ export function DevelopmentCardComponent({
       <img
         src={backgroundUrl}
         alt=""
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover"
         draggable={false}
         loading="lazy"
         decoding="async"
@@ -118,25 +129,52 @@ export function DevelopmentCardComponent({
         />
       )}
 
-      {showAffordableHint && <AffordableSeal />}
+      {showAffordableHint && !compact && <AffordableSeal />}
 
-      <div className="relative z-10 p-3 flex flex-col h-full">
-        <div className="flex items-start justify-between gap-1 bg-gradient-to-b from-black/70 to-transparent">
-          <CardPrestige prestige={card.prestige} />
-          <LevelBadge level={card.level} size="sm" className="mt-0.5" />
+      <div
+        className={cn('relative z-10 flex h-full flex-col', compact ? 'p-1.5' : 'p-3')}
+      >
+        <div
+          className={cn(
+            'flex items-start justify-between gap-1 bg-gradient-to-b from-black/70 to-transparent',
+            compact && '-m-1.5 mb-0 p-1'
+          )}
+        >
+          <CardPrestige prestige={card.prestige} compact={compact} />
+          <LevelBadge
+            level={card.level}
+            size="sm"
+            showPips={!compact}
+            className={compact ? 'mt-0' : 'mt-0.5'}
+          />
         </div>
 
-        <div className="flex-1 flex items-start justify-start -mt-1">
-          <CardBonus bonus={card.bonus} size="md" />
+        <div
+          className={cn(
+            'flex flex-1 items-start justify-start',
+            compact ? 'mt-0.5' : '-mt-1'
+          )}
+        >
+          <CardBonus bonus={card.bonus} size={compact ? 'sm' : 'md'} />
         </div>
 
-        <div className="bg-gradient-to-t from-black/80 to-transparent pt-4 -m-3 mt-0 p-2">
-          <div className="min-h-[52px] flex items-end">
-            <CardCost cost={card.cost} />
+        <div
+          className={cn(
+            'bg-gradient-to-t from-black/80 to-transparent',
+            compact ? '-m-1.5 mt-0 p-1 pt-2' : '-m-3 mt-0 p-2 pt-4'
+          )}
+        >
+          <div className={cn('flex items-end', compact ? 'min-h-[28px]' : 'min-h-[52px]')}>
+            <CardCost cost={card.cost} compact={compact} />
           </div>
 
           {selected && selectedAction && (
-            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-gilt-bright">
+            <p
+              className={cn(
+                'font-semibold uppercase tracking-wide text-gilt-bright',
+                compact ? 'mt-0.5 text-[9px] leading-tight' : 'mt-1.5 text-[10px]'
+              )}
+            >
               {selectedAction === 'RESERVE' ? 'Reserved — End Turn' : 'Selected — End Turn'}
             </p>
           )}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DevelopmentCard } from '../../../models/Card';
 import type { BonusInventory } from '../../../models/Player';
@@ -6,6 +6,7 @@ import { GemIllustration, type GemKind } from '../Gem/GemIllustration';
 import { Button } from '../../design-system/Button';
 import { cn } from '../../../utils/cn';
 import { LEVEL_ROMAN } from '../../../utils/levelStyles';
+import { placePopoverAroundAnchor } from '../../../utils/popoverPosition';
 
 export interface GemShortfall {
   color: keyof BonusInventory;
@@ -26,14 +27,16 @@ interface CardActionSheetProps {
   anchorEl?: HTMLElement | null;
 }
 
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 function capitalizeGem(color: string): string {
   return color.charAt(0).toUpperCase() + color.slice(1);
 }
 
 /**
  * Market card action picker — popover on desktop, bottom sheet on mobile.
- * Portaled to document.body so `position: fixed` is not trapped by
- * transformed / backdrop-filtered ancestors (card scale, glass panels).
+ * Single DOM instance (matchMedia). Portaled to document.body.
  */
 export function CardActionSheet({
   card,
@@ -50,24 +53,69 @@ export function CardActionSheet({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const buyRef = useRef<HTMLButtonElement>(null);
+  const reserveRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const totalNeed = shortfall.reduce((sum, s) => sum + s.need, 0);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
-    const focusTarget = canAfford
-      ? buyRef.current
-      : panelRef.current?.querySelector<HTMLElement>('button:not([disabled])');
-    focusTarget?.focus();
+
+    const toRestore = anchorEl ?? (document.activeElement as HTMLElement | null);
+
+    const focusInitial = () => {
+      const target = canAfford
+        ? buyRef.current
+        : canReserve
+          ? reserveRef.current
+          : closeRef.current;
+      target?.focus();
+    };
+    // Defer so portal + refs are mounted
+    const t = window.setTimeout(focusInitial, 0);
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
         onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const nodes = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (nodes.length === 0) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, canAfford, onClose]);
+
+    // Capture so ActionBar's bubble Undo never sees Escape first
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('keydown', onKey, true);
+      toRestore?.focus?.();
+    };
+  }, [open, canAfford, canReserve, onClose, anchorEl]);
 
   useEffect(() => {
     if (!open) return;
@@ -105,8 +153,7 @@ export function CardActionSheet({
       aria-labelledby={titleId}
       className={cn(
         'flex w-full flex-col gap-3 border border-gilt/35 bg-raised/95 p-4 shadow-lg backdrop-blur-md',
-        'md:max-w-xs md:rounded-xl',
-        'max-md:rounded-t-2xl max-md:border-b-0 max-md:pb-safe'
+        isMobile ? 'rounded-t-2xl border-b-0 pb-safe' : 'max-w-xs rounded-xl'
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -121,6 +168,7 @@ export function CardActionSheet({
           {canAfford && <p className="mt-1 text-sm text-hint">You can afford this card</p>}
         </div>
         <button
+          ref={closeRef}
           type="button"
           onClick={onClose}
           className="rounded-lg px-2 py-1 text-sm text-fg-muted hover:bg-fg/10 hover:text-fg"
@@ -147,6 +195,7 @@ export function CardActionSheet({
           Buy
         </Button>
         <Button
+          ref={reserveRef}
           type="button"
           variant="themeOutline"
           size="sm"
@@ -175,49 +224,35 @@ export function CardActionSheet({
     </div>
   );
 
-  const overlay = (
-    <>
-      {/* Mobile bottom sheet — covers action bar (z-50 > z-40) */}
-      <div className="fixed inset-0 z-[60] md:hidden" role="presentation">
-        <button
-          type="button"
-          className="absolute inset-0 bg-scrim/70"
-          aria-label="Dismiss"
-          onClick={onClose}
-        />
-        <div className="absolute inset-x-0 bottom-0 animate-[card-enter_220ms_ease-out]">
-          {panel}
-        </div>
+  const overlay = isMobile ? (
+    <div className="fixed inset-0 z-[60]" role="presentation">
+      <button
+        type="button"
+        className="absolute inset-0 bg-scrim/70"
+        aria-label="Dismiss"
+        onClick={onClose}
+      />
+      <div className="absolute inset-x-0 bottom-0 animate-[card-enter_220ms_ease-out]">{panel}</div>
+    </div>
+  ) : (
+    <div className="fixed inset-0 z-[60]" role="presentation">
+      <button
+        type="button"
+        className="absolute inset-0 bg-transparent"
+        aria-label="Dismiss"
+        onClick={onClose}
+      />
+      <div
+        className="absolute z-10 w-80"
+        style={
+          anchorEl
+            ? placePopoverAroundAnchor(anchorEl.getBoundingClientRect())
+            : { left: '50%', top: '40%', transform: 'translate(-50%, -50%)' }
+        }
+      >
+        {panel}
       </div>
-
-      {/* Desktop popover */}
-      <div className="fixed inset-0 z-[60] hidden md:block" role="presentation">
-        <button
-          type="button"
-          className="absolute inset-0 bg-transparent"
-          aria-label="Dismiss"
-          onClick={onClose}
-        />
-        <div
-          className="absolute z-10 w-80"
-          style={
-            anchorEl
-              ? (() => {
-                  const r = anchorEl.getBoundingClientRect();
-                  const left = Math.min(
-                    Math.max(8, r.left + r.width / 2 - 160),
-                    window.innerWidth - 328
-                  );
-                  const top = Math.min(r.bottom + 8, window.innerHeight - 280);
-                  return { left, top };
-                })()
-              : { left: '50%', top: '40%', transform: 'translate(-50%, -50%)' }
-          }
-        >
-          {panel}
-        </div>
-      </div>
-    </>
+    </div>
   );
 
   return createPortal(overlay, document.body);
