@@ -292,7 +292,7 @@ export function GameBoard() {
 
   return (
     <div className="app-bg min-h-dvh px-safe pt-safe">
-      <div className="mx-auto max-w-[2000px] p-2 pb-[7.5rem] sm:p-4 sm:pb-[6.5rem] lg:p-6 lg:pb-[6.5rem]">
+      <div className="mx-auto max-w-[2000px] p-2 pb-[9.5rem] sm:p-4 sm:pb-[7rem] lg:p-6 lg:pb-[5.5rem]">
         {/* Header */}
         <header className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
           <h1
