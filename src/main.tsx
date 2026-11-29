@@ -2,6 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+/* Self-hosted latin subsets — no Google Fonts CDN */
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-700.css';
 import './index.css';
 import './styles/animations.css';
 import './styles/gems.css';

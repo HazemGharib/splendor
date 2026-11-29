@@ -41,7 +41,7 @@ export function LevelBadge({
     >
       <span
         className={cn(
-          'font-label font-semibold leading-none tracking-wide',
+          'font-display font-semibold leading-none tracking-wide',
           levelMetalText[level],
           size === 'md' ? 'text-sm' : 'text-[10px]'
         )}
@@ -83,7 +83,7 @@ export function LevelRowLabel({ level, className }: LevelRowLabelProps) {
     >
       <span
         className={cn(
-          'flex h-5 min-w-5 items-center justify-center rounded-full border px-1 font-label text-[10px] font-bold',
+          'flex h-5 min-w-5 items-center justify-center rounded-full border px-1 font-display text-[10px] font-semibold',
           levelMetalBorder[level],
           levelMetalText[level]
         )}

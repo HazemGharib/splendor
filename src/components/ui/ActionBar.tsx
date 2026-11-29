@@ -277,7 +277,7 @@ export function ActionBar({
     >
       <div className="mx-auto flex max-w-[2000px] flex-col gap-1.5 px-2 py-2 sm:px-4 sm:py-2.5 lg:flex-row lg:items-center lg:gap-3 lg:px-6">
         <div className="flex min-w-0 items-end gap-1.5 overflow-visible py-0.5 sm:gap-2">
-          <span className="mb-1 shrink-0 text-[10px] font-bold uppercase tracking-wider text-fg-muted sm:text-xs">
+          <span className="mb-1 shrink-0 font-display text-[11px] font-semibold tracking-[0.08em] text-fg-muted sm:text-xs">
             Bank
           </span>
           <div className="flex items-end gap-1 overflow-visible sm:gap-1.5">

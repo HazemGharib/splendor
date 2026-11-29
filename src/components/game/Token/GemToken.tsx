@@ -172,7 +172,7 @@ export function GemToken({
       {count !== undefined && (
         <span
           className={cn(
-            'text-center font-extrabold tabular-nums text-parch',
+            'text-center font-sans font-bold tabular-nums text-parch',
             'drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]',
             size === 'sm' && 'text-[10px] leading-none',
             size === 'md' && 'text-[11px] leading-none',

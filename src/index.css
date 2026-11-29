@@ -7,8 +7,8 @@
 
 :root {
   font-family: var(--font-ui);
+  font-weight: 500;
   line-height: 1.5;
-  font-weight: 400;
   color: var(--text);
 
   font-synthesis: none;
@@ -32,7 +32,7 @@ body {
   overflow-x: hidden;
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
-  background-color: var(--bg);
+  background-color: var(--table);
 }
 
 /* Safe-area insets for notched phones */
@@ -54,30 +54,45 @@ body {
   min-height: 100vh;
 }
 
-/* Warm dark board — subtle walnut shift from theme-d, still close to today */
+/*
+ * Walnut-wood table — CSS-only grain + warm light wash.
+ * Prefer gradients over image assets for Phase 2 texture budget.
+ */
 .app-bg {
-  background-color: var(--bg);
+  background-color: var(--table);
   background-image:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(201, 162, 74, 0.12), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 0%, rgba(58, 30, 42, 0.18), transparent 55%),
-    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(42, 31, 24, 0.5), transparent 60%),
-    linear-gradient(180deg, #15110e 0%, var(--bg) 100%);
+    radial-gradient(ellipse 85% 55% at 18% -8%, rgba(201, 162, 74, 0.14), transparent 58%),
+    radial-gradient(ellipse 70% 48% at 88% 2%, rgba(58, 30, 42, 0.22), transparent 55%),
+    radial-gradient(ellipse 90% 55% at 50% 108%, rgba(18, 14, 11, 0.65), transparent 58%),
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 236, 200, 0.018) 0px,
+      rgba(255, 236, 200, 0.018) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.045) 0px,
+      rgba(0, 0, 0, 0.045) 1px,
+      transparent 1px,
+      transparent 11px
+    ),
+    linear-gradient(180deg, #241910 0%, var(--table) 42%, #16100c 100%);
   background-attachment: fixed;
 }
 
-/* Frosted glass surface used by panels */
+/* Parchment panel surface (replaces plain glass for content panels) */
 .glass-panel {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 248, 230, 0.045) 0%,
-    rgba(255, 248, 230, 0.015) 100%
-  );
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgb(var(--border-rgb) / 0.1);
+  background:
+    linear-gradient(180deg, rgba(239, 227, 200, 0.08) 0%, rgba(239, 227, 200, 0.02) 100%),
+    linear-gradient(180deg, rgb(var(--table-raised-rgb) / 0.92), rgb(var(--table-rgb) / 0.88));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgb(var(--gilt-rgb) / 0.28);
   box-shadow:
-    0 1px 0 rgba(255, 248, 230, 0.05) inset,
-    0 8px 24px rgba(0, 0, 0, 0.35);
+    0 1px 0 rgba(255, 236, 200, 0.06) inset,
+    0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 /**
@@ -85,12 +100,12 @@ body {
  * Solid raised fallback when backdrop-filter is unavailable.
  */
 .tool-bar-glass {
-  background-color: rgb(var(--raised-rgb) / 0.94);
+  background-color: rgb(var(--table-raised-rgb) / 0.94);
   background-image: linear-gradient(
     180deg,
-    rgb(var(--gilt-rgb) / 0.1) 0%,
+    rgb(var(--gilt-rgb) / 0.12) 0%,
     rgb(var(--surface-rgb) / 0.55) 40%,
-    rgb(var(--raised-rgb) / 0.72) 100%
+    rgb(var(--table-raised-rgb) / 0.75) 100%
   );
   border-color: rgb(var(--gilt-rgb) / 0.42);
   box-shadow:
@@ -101,12 +116,12 @@ body {
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .tool-bar-glass {
-    background-color: rgb(var(--raised-rgb) / 0.55);
+    background-color: rgb(var(--table-raised-rgb) / 0.55);
     background-image: linear-gradient(
       180deg,
-      rgb(var(--gilt-rgb) / 0.14) 0%,
+      rgb(var(--gilt-rgb) / 0.16) 0%,
       rgb(var(--surface-rgb) / 0.42) 45%,
-      rgb(var(--raised-rgb) / 0.58) 100%
+      rgb(var(--table-raised-rgb) / 0.6) 100%
     );
     backdrop-filter: blur(18px) saturate(1.15);
     -webkit-backdrop-filter: blur(18px) saturate(1.15);
@@ -134,7 +149,6 @@ body {
   scrollbar-color: rgba(185, 169, 142, 0.5) transparent;
 }
 
-/* Custom scrollbar styling */
 .overflow-x-auto::-webkit-scrollbar {
   height: 8px;
 }
@@ -153,14 +167,12 @@ body {
   background: rgba(185, 169, 142, 0.7);
 }
 
-/* Affordable card soft sheen helper (pairs with shadow-affordable) */
 .card-affordable {
   position: relative;
 }
 
 /* Touch optimization */
 @media (hover: none) and (pointer: coarse) {
-  /* Increase touch targets on primary controls — skip gem/token visuals */
   button:not(.gem-token-btn),
   a,
   [role='button']:not(.gem-token-hit) {
@@ -168,18 +180,15 @@ body {
     min-width: 44px;
   }
 
-  /* Disable hover effects on touch devices */
   .hover\:scale-105:hover {
     transform: none;
   }
 
-  /* Use active state instead */
   .hover\:scale-105:active {
     transform: scale(0.98);
   }
 }
 
-/* Responsive text selection disable for better UX on touch */
 @media (max-width: 640px) {
   .touch-manipulation {
     -webkit-tap-highlight-color: transparent;

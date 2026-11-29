@@ -1,26 +1,34 @@
 :root {
   /*
-   * Phase 1 design tokens — Hybrid D / Merchant's Ledger foundation.
-   * Values lean on the approved theme-d palette where they fit, while
-   * keeping the overall dark board look close to today's UI. Phase 2
-   * can restyle by swapping these variables (and a few surface recipes).
+   * Phase 2 — Merchant's Ledger look (Hybrid D).
+   * Named palette aliases + channel triplets for Tailwind opacity.
    *
    * Each solid color has a matching `--*-rgb` channel triplet so Tailwind
    * opacity modifiers (`bg-bg/95`, `border-gilt/40`, …) work via
    * `rgb(var(--x-rgb) / <alpha-value>)`.
    */
 
-  /* ── Surfaces ─────────────────────────────────────────────── */
-  --bg: #0a0908;
-  --bg-rgb: 10 9 8;
-  --bg-deep: #070605;
-  --bg-deep-rgb: 7 6 5;
-  --raised: #1a1612;
-  --raised-rgb: 26 22 18;
-  --surface: #221c17;
-  --surface-rgb: 34 28 23;
-  --surface-2: #2c241c;
-  --surface-2-rgb: 44 36 28;
+  /* ── Merchant's Ledger named palette ──────────────────────── */
+  --table: #1b1410;
+  --table-rgb: 27 20 16;
+  --table-raised: #2a1f18;
+  --table-raised-rgb: 42 31 24;
+  --parchment: #efe3c8;
+  --parchment-rgb: 239 227 200;
+  --parchment-ink: #2b2118;
+  --parchment-ink-rgb: 43 33 24;
+
+  /* ── Surfaces (mapped onto table / raised) ────────────────── */
+  --bg: var(--table);
+  --bg-rgb: var(--table-rgb);
+  --bg-deep: #120e0b;
+  --bg-deep-rgb: 18 14 11;
+  --raised: var(--table-raised);
+  --raised-rgb: var(--table-raised-rgb);
+  --surface: #32251c;
+  --surface-rgb: 50 37 28;
+  --surface-2: #3b2c22;
+  --surface-2-rgb: 59 44 34;
   --velvet: #3a1e2a;
   --velvet-rgb: 58 30 42;
   --velvet-deep: #2a161f;
@@ -31,8 +39,8 @@
   --text-rgb: 243 234 216;
   --text-muted: #b9a98e;
   --text-muted-rgb: 185 169 142;
-  --ink: #2b2118;
-  --ink-rgb: 43 33 24;
+  --ink: var(--parchment-ink);
+  --ink-rgb: var(--parchment-ink-rgb);
   --ink-muted: #5c4e3d;
   --ink-muted-rgb: 92 78 61;
 
@@ -54,21 +62,21 @@
   --hint: #9fc7a8;
   --hint-rgb: 159 199 168;
 
-  /* ── Parchment (card faces / plates) ──────────────────────── */
-  --parch: #efe3c8;
-  --parch-rgb: 239 227 200;
+  /* ── Parchment (card faces / panels) ──────────────────────── */
+  --parch: var(--parchment);
+  --parch-rgb: var(--parchment-rgb);
   --parch-2: #e2d2ae;
   --parch-2-rgb: 226 210 174;
 
-  /* ── Borders / overlays (solid channels; opacity via Tailwind) */
+  /* ── Borders / overlays ───────────────────────────────────── */
   --border: #f3ead8;
   --border-rgb: 243 234 216;
   --border-strong: #c9a24a;
   --border-strong-rgb: 201 162 74;
   --overlay: #000000;
   --overlay-rgb: 0 0 0;
-  --scrim: #070605;
-  --scrim-rgb: 7 6 5;
+  --scrim: #120e0b;
+  --scrim-rgb: 18 14 11;
 
   /* ── Level metals (NOT gem colors) ────────────────────────── */
   --bronze: #9a6a3a;
@@ -151,7 +159,8 @@
   /* ── Typography ───────────────────────────────────────────── */
   --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
   --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-label: 'Cinzel', Georgia, serif;
+  /* Labels use display serif (Cormorant) — Cinzel removed (was Google CDN). */
+  --font-label: 'Cormorant Garamond', Georgia, serif;
   --font-brand: 'Press Gutenberg', Georgia, serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -171,8 +180,9 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.5);
-  --shadow-affordable: 0 0 0 2.5px #dcb95c, 0 0 0 4.5px rgba(27, 20, 16, 0.55),
-    0 0 18px 3px rgba(232, 198, 106, 0.32), 0 8px 18px rgba(0, 0, 0, 0.5);
+  /* Affordable: thin gold border + soft sheen — no neon glow */
+  --shadow-affordable: 0 0 0 1.5px #e8c66a, 0 0 0 3px rgba(27, 20, 16, 0.55),
+    0 2px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(232, 198, 106, 0.28);
 
   /* ── Motion tokens ────────────────────────────────────────── */
   --dur-fast: 120ms;

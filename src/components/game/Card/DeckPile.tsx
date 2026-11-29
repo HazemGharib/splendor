@@ -8,12 +8,17 @@ import {
 } from '../../../utils/levelStyles';
 
 /**
- * Renaissance-style card back: engraved frame with corner flourishes,
- * a central jeweled medallion holding a Florentine fleur-de-lis (giglio),
- * scrollwork above and below, and level pips along the bottom.
+ * Ornate card back in level metal with engraved remaining count.
  * Drawn in white at varying opacities so it works on every metal frame.
  */
-function MiniCardBackArt({ level }: { level: CardLevel }) {
+function MiniCardBackArt({
+  level,
+  count,
+}: {
+  level: CardLevel;
+  /** Remaining deck count — engraved when provided. */
+  count?: number;
+}) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '') || '0';
   const shineId = `gemGradL${level}_${uid}`;
   const shineFillUrl = `url('#${shineId}')`;
@@ -41,7 +46,6 @@ function MiniCardBackArt({ level }: { level: CardLevel }) {
         </linearGradient>
       </defs>
 
-      {/* Base and double frame */}
       <rect
         x="0"
         y="0"
@@ -65,7 +69,6 @@ function MiniCardBackArt({ level }: { level: CardLevel }) {
         strokeWidth="0.55"
       />
 
-      {/* Corner flourishes with set dots */}
       <path
         d="M6.5 13V9.5Q6.5 6.5 9.5 6.5H13M31 6.5H34.5Q37.5 6.5 37.5 9.5V13M37.5 49V52.5Q37.5 55.5 34.5 55.5H31M13 55.5H9.5Q6.5 55.5 6.5 52.5V49"
         stroke="white"
@@ -79,7 +82,6 @@ function MiniCardBackArt({ level }: { level: CardLevel }) {
       <circle cx="34.7" cy="52.7" r="0.9" fill="white" fillOpacity={0.22} />
       <circle cx="9.3" cy="52.7" r="0.9" fill="white" fillOpacity={0.22} />
 
-      {/* Scrollwork flourishes */}
       <path
         d="M14 13.5C17 11 19.5 11 22 12.6C24.5 11 27 11 30 13.5"
         stroke="white"
@@ -97,29 +99,51 @@ function MiniCardBackArt({ level }: { level: CardLevel }) {
         strokeLinecap="round"
       />
 
-      {/* Medallion: double ring with gems set at the compass points */}
-      <circle cx="22" cy="31" r="13.5" fill="none" stroke="white" strokeOpacity={0.3} strokeWidth="0.65" />
-      <circle cx="22" cy="31" r="11.4" fill="none" stroke="white" strokeOpacity={0.14} strokeWidth="0.45" />
-      <circle cx="22" cy="17.5" r="1" fill="white" fillOpacity={0.28} />
-      <circle cx="22" cy="44.5" r="1" fill="white" fillOpacity={0.28} />
-      <circle cx="8.5" cy="31" r="1" fill="white" fillOpacity={0.28} />
-      <circle cx="35.5" cy="31" r="1" fill="white" fillOpacity={0.28} />
+      <circle cx="22" cy="28" r="13.5" fill="none" stroke="white" strokeOpacity={0.3} strokeWidth="0.65" />
+      <circle cx="22" cy="28" r="11.4" fill="none" stroke="white" strokeOpacity={0.14} strokeWidth="0.45" />
 
-      {/* Central Roman numeral */}
-      <text
-        x="22"
-        y="34.5"
-        textAnchor="middle"
-        fill="white"
-        fillOpacity={0.42}
-        fontSize="11"
-        fontFamily="Cinzel, Georgia, serif"
-        fontWeight="700"
-      >
-        {LEVEL_ROMAN[level]}
-      </text>
+      {count !== undefined ? (
+        <>
+          <text
+            x="22"
+            y="25.5"
+            textAnchor="middle"
+            fill="white"
+            fillOpacity={0.55}
+            fontSize="12"
+            fontFamily="'IBM Plex Sans', system-ui, sans-serif"
+            fontWeight="700"
+          >
+            {count}
+          </text>
+          <text
+            x="22"
+            y="34"
+            textAnchor="middle"
+            fill="white"
+            fillOpacity={0.32}
+            fontSize="7"
+            fontFamily="'Cormorant Garamond', Georgia, serif"
+            fontWeight="600"
+          >
+            {LEVEL_ROMAN[level]}
+          </text>
+        </>
+      ) : (
+        <text
+          x="22"
+          y="31.5"
+          textAnchor="middle"
+          fill="white"
+          fillOpacity={0.42}
+          fontSize="11"
+          fontFamily="'Cormorant Garamond', Georgia, serif"
+          fontWeight="600"
+        >
+          {LEVEL_ROMAN[level]}
+        </text>
+      )}
 
-      {/* Level pips */}
       {pipOffsets.map((dx) => (
         <path
           key={dx}
@@ -134,7 +158,7 @@ function MiniCardBackArt({ level }: { level: CardLevel }) {
 
 export { MiniCardBackArt };
 
-/** Face-down deck stub with remaining count (cards still in the level deck, not face-up). */
+/** Face-down deck stub with remaining count engraved on the metal back. */
 export function MiniDeckPile({
   level,
   count,
@@ -147,6 +171,7 @@ export function MiniDeckPile({
   disabled?: boolean;
 }) {
   const canReserve = Boolean(onReserveBlind) && !disabled && count > 0;
+  const isTappable = Boolean(onReserveBlind);
   const title = canReserve
     ? `Reserve top Level ${level} card (face-down)`
     : `${count} card${count === 1 ? '' : 's'} face-down in level ${level} deck`;
@@ -166,12 +191,9 @@ export function MiniDeckPile({
           levelDeckClasses[level]
         )}
       >
-        <MiniCardBackArt level={level} />
+        <MiniCardBackArt level={level} count={count} />
       </div>
-      <span
-        className="absolute -bottom-1 -right-1 min-w-[1.35rem] rounded-full border border-line-strong/35 bg-bg px-1 py-0.5 text-center text-[10px] font-bold tabular-nums text-fg shadow-sm"
-        aria-label={`${count} in deck`}
-      >
+      <span className="sr-only" aria-label={`${count} in deck`}>
         {count}
       </span>
       {canReserve && (
@@ -182,16 +204,19 @@ export function MiniDeckPile({
     </>
   );
 
-  if (canReserve) {
+  if (isTappable) {
     return (
       <button
         type="button"
+        data-deck-pile
+        data-deck-level={level}
         onClick={onReserveBlind}
         title={title}
         aria-label={title}
         className={cn(
           'relative flex h-[72px] w-[52px] flex-shrink-0 touch-manipulation rounded-md',
-          'ring-offset-2 ring-offset-bg transition hover:ring-2 hover:ring-gilt-bright/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt-bright'
+          canReserve &&
+            'ring-offset-2 ring-offset-bg transition hover:ring-2 hover:ring-gilt-bright/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt-bright'
         )}
       >
         {inner}
@@ -201,6 +226,8 @@ export function MiniDeckPile({
 
   return (
     <div
+      data-deck-pile
+      data-deck-level={level}
       className="relative flex h-[72px] w-[52px] flex-shrink-0 touch-manipulation"
       title={title}
     >
@@ -228,10 +255,10 @@ export function DeckPile({ level, count, onReserveBlind, disabled }: DeckPilePro
       )}
       onClick={!disabled && onReserveBlind && count > 0 ? onReserveBlind : undefined}
     >
-      <div className={cn('mb-1 font-label text-3xl font-bold', levelMetalText[level])}>
+      <div className={cn('mb-1 font-display text-3xl font-semibold', levelMetalText[level])}>
         {LEVEL_ROMAN[level]}
       </div>
-      <div className="text-4xl font-bold text-fg mb-2 tabular-nums">{count}</div>
+      <div className="mb-2 text-4xl font-bold tabular-nums text-fg">{count}</div>
       <div className="text-xs text-fg-muted">Level {LEVEL_ROMAN[level]} Deck</div>
       {onReserveBlind && count > 0 && !disabled && (
         <button
@@ -239,7 +266,7 @@ export function DeckPile({ level, count, onReserveBlind, disabled }: DeckPilePro
             e.stopPropagation();
             onReserveBlind();
           }}
-          className="mt-2 text-xs bg-raised hover:bg-surface-2 px-2 py-1 rounded text-fg"
+          className="mt-2 rounded bg-raised px-2 py-1 text-xs text-fg hover:bg-surface-2"
         >
           Reserve
         </button>

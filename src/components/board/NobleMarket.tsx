@@ -26,11 +26,11 @@ function NobleChip({ noble }: { noble: Noble }) {
       <img
         src={portraitUrl}
         alt=""
-        className="h-7 w-7 rounded object-cover"
+        className="h-7 w-7 rounded-full border border-gilt/60 object-cover"
         loading="eager"
         decoding="async"
       />
-      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-b from-gilt-bright to-gilt text-[10px] font-bold text-ink">
+      <span className="flex h-5 min-w-5 items-center justify-center rounded-sm border border-gilt/40 bg-velvet px-1 font-display text-[11px] font-semibold tabular-nums text-gilt-bright">
         {noble.prestige}
       </span>
       <div className="scale-75 origin-left">
@@ -59,7 +59,7 @@ export function NobleMarket({ nobles, disabled }: NobleMarketProps) {
         aria-expanded={expanded}
       >
         <CrownIcon className="h-4 w-4 shrink-0 text-gilt" />
-        <span className="text-xs font-bold uppercase tracking-[0.12em] text-fg">
+        <span className="font-display text-sm font-semibold tracking-[0.08em] text-fg">
           Nobles
         </span>
         <span className="text-xs text-fg-muted">({nobles.length})</span>

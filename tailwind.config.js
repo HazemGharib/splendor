@@ -10,6 +10,10 @@ export default {
   theme: {
     extend: {
       colors: {
+        table: {
+          DEFAULT: withAlpha('--table-rgb'),
+          raised: withAlpha('--table-raised-rgb'),
+        },
         bg: {
           DEFAULT: withAlpha('--bg-rgb'),
           deep: withAlpha('--bg-deep-rgb'),
@@ -22,6 +26,10 @@ export default {
         velvet: {
           DEFAULT: withAlpha('--velvet-rgb'),
           deep: withAlpha('--velvet-deep-rgb'),
+        },
+        parchment: {
+          DEFAULT: withAlpha('--parchment-rgb'),
+          ink: withAlpha('--parchment-ink-rgb'),
         },
         parch: {
           DEFAULT: withAlpha('--parch-rgb'),

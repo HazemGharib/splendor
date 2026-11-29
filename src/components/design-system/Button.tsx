@@ -8,7 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         theme:
-          'bg-gradient-to-b from-gilt-bright to-gilt text-ink shadow-md shadow-black/40 hover:brightness-110 active:brightness-95 font-label tracking-wide',
+          'bg-gradient-to-b from-gilt-bright to-gilt text-ink shadow-md shadow-black/40 hover:brightness-110 active:brightness-95 font-display tracking-wide',
         themeOutline:
           'border border-gilt/60 bg-transparent text-parch hover:bg-gilt/15 active:bg-gilt/25',
         themeGhost: 'text-parch hover:bg-gilt/15 active:bg-gilt/25',

@@ -37,7 +37,7 @@ export function GamePanel({
   const heading = (
     <h2
       className={cn(
-        'flex min-w-0 items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-fg-muted',
+        'flex min-w-0 items-center gap-2 font-display text-base font-semibold tracking-[0.06em] text-fg-muted',
         titleClassName
       )}
     >

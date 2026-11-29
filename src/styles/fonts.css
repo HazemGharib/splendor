@@ -1,3 +1,6 @@
+/* Press Gutenberg stays local (logo only). Cormorant + IBM Plex are
+ * imported from @fontsource packages in main.tsx (latin subset, swap). */
+
 @font-face {
   font-family: 'Press Gutenberg';
   src: url('/fonts/Press Gutenberg.ttf') format('truetype');
