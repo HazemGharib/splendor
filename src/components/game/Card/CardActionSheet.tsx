@@ -72,21 +72,24 @@ export function CardActionSheet({
 
   // Position desktop popover from measured panel size so it never covers the card.
   useEffect(() => {
-    if (!open || isMobile || !anchorEl) {
-      setDesktopPos(null);
-      return;
-    }
+    if (!open || isMobile || !anchorEl) return;
+
+    let cancelled = false;
     const place = () => {
+      if (cancelled || !anchorEl) return;
       const anchor = anchorEl.getBoundingClientRect();
       const measured = panelRef.current?.getBoundingClientRect();
       const width = measured?.width || 320;
       const height = Math.max(measured?.height || 0, 220);
-      setDesktopPos(placePopoverAroundAnchor(anchor, { width, height }));
+      const next = placePopoverAroundAnchor(anchor, { width, height });
+      setDesktopPos((prev) =>
+        prev && prev.left === next.left && prev.top === next.top ? prev : next
+      );
     };
-    place();
     const t = window.setTimeout(place, 0);
     window.addEventListener('resize', place);
     return () => {
+      cancelled = true;
       window.clearTimeout(t);
       window.removeEventListener('resize', place);
     };
